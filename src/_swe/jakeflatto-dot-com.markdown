@@ -1,6 +1,11 @@
 ---
 layout: default
 title: jakeflatto.com
+image: jakeflatto-dot-com
 ---
-It's the jakeflatto.com page! Content coming soon.
-{% include footage-not-found.html %}
+Okay, this is all starting to get a bit too meta.
+
+But seriously, if you haven't checked out the site yet, you should check it out here!
+<div class="center">
+    {% include social-button.html url=site.data.links.rick_roll platform="github" text="Check out jakeflatto.com on GitHub Pages" %}
+</div>

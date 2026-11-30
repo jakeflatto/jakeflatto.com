@@ -1,6 +1,6 @@
 ---
 layout: default
-title: I-touched-the-bot
+title: i-touched-the-bot
+image: i-touched-the-bot
 ---
-It's the i-touched-the-bot page! Content coming soon.
-{% include footage-not-found.html %}
+{% include image.html image="i-touched-the-bot-demo" classes="large zoomable" %}

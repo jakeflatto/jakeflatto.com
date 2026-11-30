@@ -1,0 +1,12 @@
+{%- assign btn_url = include.url -%}
+{%- assign btn_text = include.text -%}
+{%- assign btn_platform = include.platform -%}
+{%- assign btn_target = include.target | default: "_blank" -%}
+{%- assign extra_classes = include.classes | default: "" -%}
+
+<a href="{{ btn_url }}"
+   {% if btn_target != "" and btn_target != "self" %}target="{{ btn_target }}" rel="noopener noreferrer"{% endif %}
+   class="custom-btn{% if extra_classes != '' %} {{ extra_classes }}{% endif %}">
+  {{- btn_text -}}
+  {%- if btn_platform %} {% include social-icon.html platform=btn_platform %}{% endif -%}
+</a>

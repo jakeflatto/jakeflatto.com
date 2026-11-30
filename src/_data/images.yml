@@ -160,3 +160,16 @@ puerto-vallarta-cover:
 venice-cover:
   src: venice_2019.jpg
   alt: "A Venetian dusk as seen from a gondola"
+
+# Side Projects
+lunch-brothers:
+  src: lunch_brothers.jpg
+  alt: "The Lunch Brothers banner"
+lunch-brothers-site:
+  src: lunch_brothers_site.jpg
+  alt: "The Lunch Brothers website"
+
+# Miscellaneous
+its-alive:
+  src: its_alive.jpg
+  alt: "A classic shot from the movie 'Young Frankenstein' (1974)"   

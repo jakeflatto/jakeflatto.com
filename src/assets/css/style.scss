@@ -42,3 +42,11 @@
   border: 0.3rem solid $header-bg-color-secondary;
   padding: 1rem;
 }
+
+.main-content .center {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+}

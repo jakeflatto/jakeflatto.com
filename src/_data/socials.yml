@@ -45,3 +45,7 @@ hhdc_bluesky:
   platform: bluesky
   url: https://bsky.app/profile/hollywoodhangdong.bsky.social
 
+# Lunch Brothers
+lb_site:
+  platform: vercel
+  url: https://lunchbrothers.vercel.app/

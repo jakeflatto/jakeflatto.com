@@ -65,6 +65,6 @@ collections:
   interests:
     output: true
     permalink: /interests/:path/
-  work:
+  swe:
     output: true
-    permalink: /work/side-projects/:path/
+    permalink: /swe/side-projects/:path/

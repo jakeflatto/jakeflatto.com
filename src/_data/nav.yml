@@ -2,11 +2,11 @@
   url: /
 - title: About Me
   url: /about/
-- title: Work
-  url: /work/
+- title: Software Engineering
+  url: /swe/
 - title: Interests
   url: /interests/
 - title: Projects
   url: /projects/
-- title: Blog
-  url: /blog/
+# - title: Blog
+#   url: /blog/

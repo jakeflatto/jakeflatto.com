@@ -10,4 +10,9 @@ My first trip abroad (as an adult) was a brief sojourn across the pond back in 2
 My most recent trip was in 2023, and I'm aching for another. For now, I'm enjoying documenting thoughts and pictures from my previous trips. I hope you enjoy exploring them, and that they may inspire travel ideas of your own.
 
 ## My International Travel
+
+### Timeline
+{% include timeline.html data=site.data.travel_history %}
+
+### Trips
 {% include collection-grid.html collection="interests" subpath="travel" %}

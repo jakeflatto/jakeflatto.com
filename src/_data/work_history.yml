@@ -1,49 +1,48 @@
-- month_started: 12
-  year_started: 2015
-  position: Product Manager
-  employer: ZEFR, Inc
+- month: 12
+  year: 2015
+  title: Product Manager
+  subtitle: ZEFR, Inc
   location: Venice, CA
-  summary: Built social media content search within the BrandID Influencers platform for brands trying to find their next social representative.
+  description: Built social media content search within the BrandID Influencers platform for brands trying to find their next social representative.
 
-- month_started: 7
-  year_started: 2017
-  position: Data Product Manager
-  employer: Awesomeness, Inc.
+- month: 7
+  year: 2017
+  title: Data Product Manager
+  subtitle: Awesomeness, Inc.
   location: Santa Monica, CA
-  summary: Built social video performance analytics products within the proprietary metadata management system and Redshift data warehouse for a media production company.
+  description: Built social video performance analytics products within the proprietary metadata management system and Redshift data warehouse for a media production company.
 
-- month_started: 8
-  year_started: 2018
-  position: Data Product Manager
-  employer: Revenue.io
+- month: 8
+  year: 2018
+  title: Data Product Manager
+  subtitle: Revenue.io
   location: Sherman Oaks, CA
-  summary: Designed a structured permissions system for the RingDNA Admin product for sales leaders to manage their team's usage of the proprietary RingDNA sales dialer.
+  description: Designed a structured permissions system for the RingDNA Admin product for sales leaders to manage their team's usage of the proprietary RingDNA sales dialer.
 
-- month_started: 5
-  year_started: 2019
-  position: Senior Product Manager
-  employer: Wayfair, LLC
+- month: 5
+  year: 2019
+  title: Senior Product Manager
+  subtitle: Wayfair, LLC
   location: Boston, MA
-  summary: Redesigned the New Product Option creation tools for Wayfair's network of over 20K suppliers.
+  description: Redesigned the New Product Option creation tools for Wayfair's network of over 20K suppliers.
 
-- month_started: 4
-  year_started: 2021
-  position: Software Engineer II/III
-  employer: Wayfair, LLC
+- month: 4
+  year: 2021
+  title: Software Engineer II/III
+  subtitle: Wayfair, LLC
   location: Boston, MA
-  summary: Designed an event-driven pipeline to funnel cost change recommendations from internal business analysts to Wayfair's network of over 20K suppliers.
+  description: Designed an event-driven pipeline to funnel cost change recommendations from internal business analysts to Wayfair's network of over 20K suppliers.
 
-- month_started: 4
-  year_started: 2024
-  position: Tech Lead
-  employer: Wayfair, LLC
+- month: 4
+  year: 2024
+  title: Tech Lead
+  subtitle: Wayfair, LLC
   location: Boston, MA
-  summary: Led a team of 7 contractors in building out a new system for managing promotional pricing for the retail catalogs of Wayfair's network of over 20K suppliers.
+  description: Led a team of 7 contractors in building out a new system for managing promotional pricing for the retail catalogs of Wayfair's network of over 20K suppliers.
 
-- month_started: 9
-  year_started: 2025
-  position: Software Engineer III
-  employer: Lightspeed, Inc.
+- month: 9
+  year: 2025
+  title: Software Engineer III
+  subtitle: Lightspeed, Inc.
   location: Montreal, QC, CA (Remote)
-  summary: Integrated experiences from Lightspeed's proprietary wholesale network offering into two proprietary Retail Point-of-Sale systems.
-
+  description: Integrated experiences from Lightspeed's proprietary wholesale network offering into two proprietary Retail Point-of-Sale systems.

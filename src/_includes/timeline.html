@@ -1,27 +1,29 @@
-{% assign raw_jobs = include.data | default: site.data.work_history %}
-{% assign end_now = include.end_at_now | default: true %}
+{% assign raw_items = include.data | default: site.data.work_history %}
+{% if include.end_at_now == false %}
+  {% assign end_now = false %}
+{% elsif include.end_at_now == true %}
+  {% assign end_now = true %}
+{% elsif include.data %}
+  {% assign end_now = false %}
+{% else %}
+  {% assign end_now = true %}
+{% endif %}
+{% assign timeline_label = include.label | default: "Timeline" %}
 
-{% if raw_jobs and raw_jobs.size > 0 %}
+{% if raw_items and raw_items.size > 0 %}
   {% assign month_names = ",Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" | split: "," %}
 
   {%- comment -%} Find earliest and latest year across all entries {%- endcomment -%}
   {% assign min_year = 9999 %}
   {% assign max_year = 0 %}
 
-  {% for job in raw_jobs %}
-    {% assign y_start = job.year_started | plus: 0 %}
-    {% if y_start < min_year %}
-      {% assign min_year = y_start %}
+  {% for item in raw_items %}
+    {% assign y_val = item.year | plus: 0 %}
+    {% if y_val < min_year %}
+      {% assign min_year = y_val %}
     {% endif %}
-    {% if y_start > max_year %}
-      {% assign max_year = y_start %}
-    {% endif %}
-
-    {% if job.year_ended %}
-      {% assign y_end = job.year_ended | plus: 0 %}
-      {% if y_end > max_year %}
-        {% assign max_year = y_end %}
-      {% endif %}
+    {% if y_val > max_year %}
+      {% assign max_year = y_val %}
     {% endif %}
   {% endfor %}
 
@@ -34,8 +36,7 @@
 
   {%- comment -%}
     Minimum-tick 3-year span:
-    Start directly at min_year, and round (max_year + 1) up to the next multiple of 3 above min_year
-    so every month within max_year (e.g. Nov 2026) sits cleanly before the final tick (Jan 2027).
+    Start at min_year and round (max_year + 1) up to the next multiple of 3 above min_year.
   {%- endcomment -%}
   {% assign axis_start_year = min_year %}
   {% assign target_end = max_year | plus: 1 %}
@@ -53,13 +54,27 @@
   {% endif %}
 
   {% assign axis_end_year = axis_start_year | plus: total_years %}
-  {% assign total_months = total_years | times: 12 %}
+  {% assign total_months = total_years | times: 12.0 %}
   {% assign axis_start_months = axis_start_year | times: 12 | plus: 1 %}
   {% assign tick_count = total_years | divided_by: 3 %}
 
-  {% assign sorted_jobs = raw_jobs | sort: "year_started" %}
+  {%- comment -%} Stable multi-pass sort preserves original YAML order for identical dates {%- endcomment -%}
+  {% assign sorted_items = raw_items | sort: "day" | sort: "month" | sort: "year" %}
 
-  <div class="work-timeline" role="region" aria-label="Work History Timeline">
+  {%- comment -%} Build sentinel-padded key string so split never drops consecutive matches {%- endcomment -%}
+  {% assign all_date_keys = "_" %}
+  {% for item in sorted_items %}
+    {% assign d_key = item.day | default: 0 | plus: 0 %}
+    {% assign m_key = item.month | plus: 0 %}
+    {% assign y_key = item.year | plus: 0 %}
+    {% capture key_token %}[{{ y_key }}-{{ m_key }}-{{ d_key }}]_{% endcapture %}
+    {% assign all_date_keys = all_date_keys | append: key_token %}
+  {% endfor %}
+
+  {% assign seen_date_keys = "_" %}
+  {% assign dot_spacing_px = 16.0 %}
+
+  <div class="work-timeline" role="region" aria-label="{{ timeline_label }}">
     <div class="timeline-track">
       <div class="timeline-line"></div>
 
@@ -73,28 +88,54 @@
         </div>
       {% endfor %}
 
-      {%- comment -%} Job Milestone Nodes {%- endcomment -%}
-      {% for job in sorted_jobs %}
-        {% assign m_idx = job.month_started | plus: 0 %}
-        {% assign y_idx = job.year_started | plus: 0 %}
-        {% assign job_months = y_idx | times: 12 | plus: m_idx %}
-        {% assign offset_months = job_months | minus: axis_start_months %}
-        {% assign pct = offset_months | times: 100.0 | divided_by: total_months %}
+      {%- comment -%} Milestone Nodes with Automatic Same-Date Cluster Spacing {%- endcomment -%}
+      {% for item in sorted_items %}
+        {% assign m_idx = item.month | plus: 0 %}
+        {% assign y_idx = item.year | plus: 0 %}
         {% assign month_label = month_names[m_idx] %}
 
+        {% if item.day %}
+          {% assign d_idx = item.day | plus: 0 %}
+          {% assign day_fraction = d_idx | minus: 1 | divided_by: 30.4375 %}
+          {% capture date_display %}{{ month_label }} {{ d_idx }}, {{ y_idx }}{% endcapture %}
+        {% else %}
+          {% assign d_idx = 0 %}
+          {% assign day_fraction = 0 %}
+          {% capture date_display %}{{ month_label }} {{ y_idx }}{% endcapture %}
+        {% endif %}
+
+        {% capture current_token %}[{{ y_idx }}-{{ m_idx }}-{{ d_idx }}]{% endcapture %}
+
+        {%- comment -%} Count total occurrences & prior occurrences of this exact date {%- endcomment -%}
+        {% assign total_parts = all_date_keys | split: current_token %}
+        {% assign group_size = total_parts.size | minus: 1 %}
+        {% assign seen_parts = seen_date_keys | split: current_token %}
+        {% assign dup_index = seen_parts.size | minus: 1 %}
+        {% assign seen_date_keys = seen_date_keys | append: current_token | append: "_" %}
+
+        {%- comment -%} Center the cluster symmetrically around the true date position {%- endcomment -%}
+        {% assign center_offset = group_size | minus: 1 | divided_by: 2.0 %}
+        {% assign nudge_px = dup_index | minus: center_offset | times: dot_spacing_px %}
+
+        {% assign item_months = y_idx | times: 12 | plus: m_idx | plus: day_fraction %}
+        {% assign offset_months = item_months | minus: axis_start_months %}
+        {% assign pct = offset_months | times: 100.0 | divided_by: total_months %}
+
         <div class="timeline-node{% if pct < 18 %} align-left{% elsif pct > 82 %} align-right{% endif %}"
-             style="left: {{ pct }}%;">
+             style="left: calc({{ pct }}% + {{ nudge_px }}px);">
           <button type="button"
                   class="timeline-dot"
-                  aria-label="{{ job.position }} at {{ job.employer }}, started {{ month_label }} {{ y_idx }}">
+                  aria-label="{{ item.title }}{% if item.subtitle %} — {{ item.subtitle }}{% endif %}, {{ date_display }}{% if item.location %} ({{ item.location }}){% endif %}">
           </button>
 
           <div class="timeline-tooltip" role="tooltip">
-            <div class="tooltip-date">{{ month_label }} {{ y_idx }}{% if job.location %} · {{ job.location }}{% endif %}</div>
-            <div class="tooltip-role">{{ job.position }}</div>
-            <div class="tooltip-employer">{{ job.employer }}</div>
-            {% if job.summary %}
-              <p class="tooltip-summary">{{ job.summary }}</p>
+            <div class="tooltip-date">{{ date_display }}{% if item.location %} · {{ item.location }}{% endif %}</div>
+            <div class="tooltip-role">{{ item.title }}</div>
+            {% if item.subtitle %}
+              <div class="tooltip-employer">{{ item.subtitle }}</div>
+            {% endif %}
+            {% if item.description %}
+              <p class="tooltip-summary">{{ item.description }}</p>
             {% endif %}
           </div>
         </div>

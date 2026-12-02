@@ -3,6 +3,8 @@ layout: default
 title: HHDC
 image: /assets/images/hhdc_logo.jpg
 age_restricted: true
+age: 18
+content_warning: "s*xual l*nguage"
 ---
 ## What the heck is it?  
 The Hollywood Hang Dong Challenge is a silly little movie review platform project I started in 2025. It's mostly a chance for me to practice short-form, creative writing and make countless dick jokes.

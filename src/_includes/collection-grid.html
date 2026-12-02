@@ -21,7 +21,13 @@
         <a href="{{ item.url | relative_url }}"
            class="grid-btn{% if item.image %} has-cover{% endif %}"
            {% if item.image %}style="--cover-img: url('{{ resolved_img_src | relative_url }}');"{% endif %}>
-          <span class="grid-btn-label">{{ item.title | default: item.slug }}</span>
+          <span class="grid-btn-label">
+            {{ item.title | default: item.slug }}
+            {% if item.age_restricted %}
+              <br>
+              ({{ item.age }}+ - {{ item.content_warning | default: "Content Warning" }})
+            {% endif %}
+          </span>
         </a>
       {% endif %}
     {% endif %}

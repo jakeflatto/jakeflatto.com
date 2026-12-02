@@ -10,48 +10,56 @@
   }
 }
 
-.page-animate-in > *:not(.button-grid) {
+$stagger-grids: ".button-grid, .img-container, .image-grid, .img-grid";
+
+.page-animate-in > *:not(#{$stagger-grids}) {
   opacity: 0;
   animation: cascadeReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Keep the grid wrapper visible so individual cards can stagger independently */
-.page-animate-in > .button-grid {
+/* Keep grid wrappers visible so individual cards, buttons, and images stagger independently */
+.page-animate-in > :is(#{$stagger-grids}) {
   opacity: 1;
   animation: none;
-}
 
-/* Incrementally stagger the first 25 top-level blocks from top to bottom */
-@for $i from 1 through 25 {
-  .page-animate-in > *:not(.button-grid):nth-child(#{$i}) {
-    animation-delay: #{($i - 1) * 0.1}s;
+  > * {
+    opacity: 0;
+    animation: cascadeReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 }
 
-.page-animate-in > *:not(.button-grid):nth-child(n + 26) {
+/* Incrementally stagger the first 25 top-level blocks and any grid items inside them */
+@for $i from 1 through 25 {
+  $block-delay: ($i - 1) * 0.1;
+
+  .page-animate-in > *:not(#{$stagger-grids}):nth-child(#{$i}) {
+    animation-delay: #{$block-delay}s;
+  }
+
+  @for $j from 1 through 30 {
+    .page-animate-in > :is(#{$stagger-grids}):nth-child(#{$i}) > *:nth-child(#{$j}) {
+      animation-delay: #{$block-delay + ($j - 1) * 0.08}s;
+    }
+  }
+
+  .page-animate-in > :is(#{$stagger-grids}):nth-child(#{$i}) > *:nth-child(n + 31) {
+    animation-delay: #{$block-delay + 2.4}s;
+  }
+}
+
+/* Fallback timing for any elements beyond the 25th top-level block */
+.page-animate-in > *:not(#{$stagger-grids}):nth-child(n + 26) {
   animation-delay: 2.4s;
 }
 
-/* Stagger each individual card inside .button-grid */
-.page-animate-in .button-grid > .grid-btn {
-  opacity: 0;
-  animation: cascadeReveal 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@for $j from 1 through 30 {
-  .page-animate-in .button-grid > .grid-btn:nth-child(#{$j}) {
-    animation-delay: #{0.25 + ($j - 1) * 0.08}s;
-  }
-}
-
-.page-animate-in .button-grid > .grid-btn:nth-child(n + 31) {
-  animation-delay: 2.65s;
+.page-animate-in > :is(#{$stagger-grids}):nth-child(n + 26) > * {
+  animation-delay: 2.5s;
 }
 
 /* Respect user reduced-motion accessibility preferences */
 @media (prefers-reduced-motion: reduce) {
   .page-animate-in > *,
-  .page-animate-in .button-grid > .grid-btn {
+  .page-animate-in > :is(#{$stagger-grids}) > * {
     opacity: 1;
     animation: none;
   }

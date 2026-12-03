@@ -1,0 +1,22 @@
+{%- assign raw_techs = include.techs | default: include.items -%}
+{%- assign heading = include.label | default: "Powered by:" -%}
+
+{%- if raw_techs -%}
+  {%- if raw_techs.first -%}
+    {%- assign tech_list = raw_techs -%}
+  {%- else -%}
+    {%- assign tech_list = raw_techs | split: "," -%}
+  {%- endif -%}
+
+  <div class="tech-group">
+    <p class="tech-group-label"><strong>{{ heading }}</strong></p>
+    <div class="tech-links">
+      {%- for tech in tech_list -%}
+        {%- assign clean_tech = tech | strip -%}
+        {%- if clean_tech != "" -%}
+          {% include tech-link.html platform=clean_tech %}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}

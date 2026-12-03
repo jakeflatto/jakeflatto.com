@@ -28,6 +28,12 @@
     &.large {
       max-height: 500px;
     }
+
+    &.full-width {
+      max-height: none;
+      width: 100%;
+      height: auto;
+    }
   }
 
   /* Multiple images: uniform square height on desktop */

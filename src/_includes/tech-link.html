@@ -1,0 +1,10 @@
+{% assign platform = include.platform %}
+{% assign icon = site.data.icons[platform] %}
+{% assign link_url = include.url | default: icon.url %}
+
+{% if link_url and icon %}
+<a href="{{ link_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ icon.label }}">
+  {% include icon.html platform=platform %}
+  <span class="tech-label">{{ icon.label }}</span>
+</a>
+{% endif %}

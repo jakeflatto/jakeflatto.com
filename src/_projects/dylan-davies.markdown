@@ -15,7 +15,7 @@ and I just liked the sound and alliteration of my middle names as a stage name.
 
 ## What am I working on?
 Along with the help of my excellently talented Producer, 
-[Caleb Green]({{ site.data.links.caleb_ig }}){:target="_blank"}, I'm recording a 14-song album that I began writing when I was 18 years old,
+[Caleb Green]({{ site.data.links.caleb_ig.url }}){:target="_blank"}, I'm recording a 14-song album that I began writing when I was 18 years old,
 entitled:  
 **Where We're Going, We Don't Need Roads**
 

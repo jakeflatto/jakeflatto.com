@@ -1,11 +1,11 @@
 {% assign entry = site.data.socials[include.name] %}
 {% assign platform = include.platform | default: entry.platform %}
 {% assign link_url = include.url | default: entry.url %}
-{% assign icon = site.data.social_icons[platform] %}
+{% assign icon = site.data.icons[platform] %}
 
 {% if link_url and icon %}
 <a href="{{ link_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ icon.label }}" title="{{ icon.label }}">
-  {% include social-icon.html platform=platform %}
+  {% include icon.html platform=platform %}
 </a>
 {% endif %}
 

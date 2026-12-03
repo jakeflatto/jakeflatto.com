@@ -8,5 +8,5 @@
    {% if btn_target != "" and btn_target != "self" %}target="{{ btn_target }}" rel="noopener noreferrer"{% endif %}
    class="custom-btn{% if extra_classes != '' %} {{ extra_classes }}{% endif %}">
   {{- btn_text -}}
-  {%- if btn_platform %} {% include social-icon.html platform=btn_platform %}{% endif -%}
+  {%- if btn_platform %} {% include icon.html platform=btn_platform %}{% endif -%}
 </a>

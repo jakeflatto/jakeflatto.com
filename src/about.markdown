@@ -21,7 +21,7 @@ when my family moved to Santa Rosa, CA.
 But in order to truly answer this question, 
 might I suggest this brief informational video:
 
-{% include yt-iframe.html id=site.data.links.history_of_the_entire_world %}
+{% include yt-iframe.html id=site.data.links.history_of_the_entire_world.url %}
 ## Where am I now?
 It's really hard for me to answer that, 
 because I don't know what time you're reading this. 
@@ -48,9 +48,9 @@ So far, I've only been to a handful:
 I may not know where I'm going, but I do know that **Where We're Going, We Don't Need Roads** (album by 
 [Dylan Davies](/projects/dylan-davies/), 
 coming soon to a streaming service near you - stream the EP now on 
-[Spotify]({{ site.data.links.dd_ep_spotify }}){:target="_blank"},
-[Tidal]({{ site.data.links.dd_ep_tidal }}){:target="_blank"},
-[Apple Music]({{ site.data.links.dd_ep_apple_music}}){:target="_blank"}).
+{% include link.html name="dd_ep_spotify" text="Spotify" target="blank" %},
+{% include link.html name="dd_ep_tidal" text="Tidal" target="blank" %},
+{% include link.html name="dd_ep_apple_music" text="Apple Music" target="blank" %}).
 
 ## What am I doing?
 Oh wow, I find myself asking this question every day.

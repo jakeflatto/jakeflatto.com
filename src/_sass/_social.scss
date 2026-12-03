@@ -20,13 +20,13 @@
   }
 
   svg {
-    width: $social-icon-size;
-    height: $social-icon-size;
+    width: $icon-size;
+    height: $icon-size;
     display: block;
 
     @media (max-width: 480px) {
-      width: $social-icon-size-mobile;
-      height: $social-icon-size-mobile;
+      width: $icon-size-mobile;
+      height: $icon-size-mobile;
     }
   }
 }

@@ -1,5 +1,6 @@
-{%- assign href = site.data.links[include.name] -%}
-{%- assign text = include.text | default: "Link" -%}
+{%- assign entry = site.data.links[include.name] -%}
+{%- assign href = entry.url | default: entry -%}
+{%- assign text = include.text | default: entry.label | default: "Link" -%}
 {%- assign target = include.target | default: "self" -%}
-{%- assign classes = include.classes | default "" -%}
-<a target="_{{ target }}" href="{{ href }}" {% if target == "blank" %}rel="noopener noreferrer"{% endif %} class="{{ classes }}">{{ text }}</a>
+{%- assign classes = include.classes | default: "" -%}
+<a target="_{{ target }}" href="{{ href }}" {% if target == "blank" %}rel="noopener noreferrer"{% endif %}{% if classes != "" %} class="{{ classes }}"{% endif %}>{{ text }}</a>

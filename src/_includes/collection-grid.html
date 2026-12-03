@@ -25,7 +25,9 @@
             {{ item.title | default: item.slug }}
             {% if item.age_restricted %}
               <br>
-              ({{ item.age }}+ - {{ item.content_warning | default: "Content Warning" }})
+              <span class="age-warning">
+                (Adult Content: {{ item.content_warning | default: "Content Warning" }})
+              </span>
             {% endif %}
           </span>
         </a>

@@ -1,10 +1,11 @@
-/* Minimalist Interactive Work History Timeline (Compact Spacing, Floating Overlay Popover) */
-.work-timeline {
+/* Minimalist Interactive Timeline (Compact Spacing, Vertical Stack for Ties, Floating Overlay Popover) */
+.timeline {
+  --stack-step: 25px;
   position: relative;
   z-index: 5;
   margin-block: 2rem 1.75rem;
   padding-top: 2rem; /* Reserves room above the track for 3-year labels */
-  padding-bottom: 0.5rem;
+  padding-bottom: calc(0.5rem + (var(--max-stack, 0) * var(--stack-step)));
   padding-inline: 1.15rem; /* Keeps 0% and 100% year labels flush with text container edges */
   box-sizing: border-box;
 
@@ -57,19 +58,34 @@
   white-space: nowrap;
 }
 
-/* Job Milestone Nodes */
+/* Timeline Milestone Nodes */
 .timeline-node {
   position: absolute;
-  top: 50%;
+  top: calc(50% + (var(--stack-index, 0) * var(--stack-step)));
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   z-index: 3;
 
+  /* Vertical stem connecting stacked same-date dots downward */
+  &.has-stack-below::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: var(--stack-step);
+    background-color: $header-bg-color;
+    opacity: 0.45;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
   &:hover,
   &:focus-within {
-    z-index: 20;
+    z-index: 30;
 
     .timeline-dot {
       transform: scale(1.35);
@@ -92,6 +108,8 @@
 }
 
 .timeline-dot {
+  position: relative;
+  z-index: 2;
   width: 16px;
   height: 16px;
   padding: 0;
@@ -150,21 +168,21 @@
   margin-bottom: 0.2rem;
 }
 
-.tooltip-role {
+.tooltip-title {
   font-size: 0.98rem;
   font-weight: 700;
   color: #111827;
   line-height: 1.25;
 }
 
-.tooltip-employer {
+.tooltip-subtitle {
   font-size: 0.88rem;
   font-weight: 600;
   color: $header-bg-color-secondary;
   margin-bottom: 0.35rem;
 }
 
-.tooltip-summary {
+.tooltip-description {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.45;
@@ -173,7 +191,7 @@
 
 /* Mobile Fallback: Clean Vertical Timeline on Narrow Phones */
 @media (max-width: 600px) {
-  .work-timeline {
+  .timeline {
     padding-top: 0;
     padding-bottom: 0;
     padding-inline: 0;
@@ -209,6 +227,10 @@
     transform: none;
     align-items: flex-start;
     width: 100%;
+
+    &.has-stack-below::before {
+      display: none;
+    }
 
     &:hover .timeline-dot,
     &:focus-within .timeline-dot {

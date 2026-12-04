@@ -2,7 +2,7 @@
 layout: default
 title: i-touched-the-bot
 image: i-touched-the-bot
-tech_stack: [discord_developers, dynamodb, imgflip, heroku]
+tech_stack: [nodejs, discord_developers, dynamodb, imgflip, heroku]
 ---
 {% include tech-group.html items=page.tech_stack %}
 

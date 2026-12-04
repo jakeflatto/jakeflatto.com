@@ -2,7 +2,7 @@
 layout: default
 title: Lunch Brothers
 image: lunch-brothers
-tech_stack: [react, vercel, datamuse, mui]
+tech_stack: [react, mui, datamuse, vercel]
 ---
 {% include tech-group.html items=page.tech_stack %}
 Lunch Brothers was a hackathon project I worked on in 2017 as the company I worked at was in the process of being acquired, and my team was in a holding pattern.

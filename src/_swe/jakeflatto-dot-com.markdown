@@ -2,7 +2,7 @@
 layout: default
 title: jakeflatto.com
 image: jakeflatto-dot-com
-tech_stack: [gh_pages, jekyll]
+tech_stack: [jekyll, gh_pages]
 ---
 {% include tech-group.html items=page.tech_stack %}
 Okay, this is all starting to get a bit too meta.

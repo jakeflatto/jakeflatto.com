@@ -1,4 +1,6 @@
 {% assign icon = site.data.icons[include.platform] %}
+{% assign ox = icon.offset_x | default: 0 %}
+{% assign oy = icon.offset_y | default: 0 %}
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-  <path d="{{ icon.path }}"{% if icon.stroke %} stroke="currentColor" stroke-width="{{ icon.stroke }}" stroke-linejoin="round"{% endif %}/>
+  <path d="{{ icon.path }}"{% if ox != 0 or oy != 0 %} transform="translate({{ ox }} {{ oy }})"{% endif %}{% if icon.stroke %} stroke="currentColor" stroke-width="{{ icon.stroke }}" stroke-linejoin="round"{% endif %}/>
 </svg>

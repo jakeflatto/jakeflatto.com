@@ -1,0 +1,59 @@
+{%- assign min_year = 9999 -%}
+{%- assign max_year = 0 -%}
+{%- assign max_year_has_subyear = false -%}
+
+{%- for entry in include.entries -%}
+  {%- assign y_val = entry.year | plus: 0 -%}
+  {%- assign m_val = 1 -%}
+  {%- assign d_val = 1 -%}
+  {%- if entry.month and entry.month != "" -%}
+    {%- assign m_val = entry.month | plus: 0 -%}
+    {%- if entry.day and entry.day != "" -%}
+      {%- assign d_val = entry.day | plus: 0 -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if y_val < min_year -%}{%- assign min_year = y_val -%}{%- endif -%}
+  {%- if y_val > max_year -%}
+    {%- assign max_year = y_val -%}
+    {%- assign max_year_has_subyear = false -%}
+  {%- endif -%}
+  {%- if y_val == max_year -%}
+    {%- if m_val > 1 or d_val > 1 -%}
+      {%- assign max_year_has_subyear = true -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if include.end_at_now == true -%}
+  {%- assign current_year = "now" | date: "%Y" | plus: 0 -%}
+  {%- if current_year >= max_year -%}
+    {%- assign max_year = current_year -%}
+    {%- assign max_year_has_subyear = true -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign axis_start_year = min_year -%}
+{%- if max_year_has_subyear -%}
+  {%- assign target_end = max_year | plus: 1 -%}
+{%- else -%}
+  {%- assign target_end = max_year -%}
+{%- endif -%}
+
+{%- assign raw_span = target_end | minus: axis_start_year -%}
+
+{%- if raw_span < 3 -%}
+  {%- assign total_years = 3 -%}
+{%- else -%}
+  {%- assign rem = raw_span | modulo: 3 -%}
+  {%- if rem == 0 -%}
+    {%- assign total_years = raw_span -%}
+  {%- else -%}
+    {%- assign add_years = 3 | minus: rem -%}
+    {%- assign total_years = raw_span | plus: add_years -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign total_months = total_years | times: 12 -%}
+{%- assign axis_start_months = axis_start_year | times: 12 | plus: 1 -%}
+{%- assign tick_count = total_years | divided_by: 3 -%}

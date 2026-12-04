@@ -1,0 +1,10 @@
+<div class="timeline-line"></div>
+
+{%- for t in (0..include.tick_count) -%}
+  {%- assign tick_year = t | times: 3 | plus: include.axis_start_year -%}
+  {%- assign tick_pct = t | times: 100.0 | divided_by: include.tick_count -%}
+  <div class="timeline-tick" style="left: {{ tick_pct }}%;">
+    <span class="tick-mark"></span>
+    <span class="tick-label">{{ tick_year }}</span>
+  </div>
+{%- endfor -%}

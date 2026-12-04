@@ -1,0 +1,85 @@
+{%- comment -%} Sort chronologically while preserving dataset order on ties {%- endcomment -%}
+{%- assign sort_tokens = "" | split: "" -%}
+{%- for entry in include.entries -%}
+  {%- assign orig_idx = forloop.index0 -%}
+  {%- assign y_sort = entry.year | plus: 0 -%}
+  {%- if entry.month and entry.month != "" -%}
+    {%- assign m_sort = entry.month | plus: 0 -%}
+    {%- if entry.day and entry.day != "" -%}
+      {%- assign d_sort = entry.day | plus: 0 -%}
+    {%- else -%}
+      {%- assign d_sort = 0 -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign m_sort = 1 -%}
+    {%- assign d_sort = 0 -%}
+  {%- endif -%}
+
+  {%- capture token -%}
+    {{- y_sort -}}-{%- if m_sort < 10 -%}0{%- endif -%}{{- m_sort -}}-{%- if d_sort < 10 -%}0{%- endif -%}{{- d_sort -}}-{%- if forloop.index < 10 -%}00{%- elsif forloop.index < 100 -%}0{%- endif -%}{{- forloop.index -}}|{{- orig_idx -}}
+  {%- endcapture -%}
+  {%- assign clean_token = token | strip -%}
+  {%- assign sort_tokens = sort_tokens | push: clean_token -%}
+{%- endfor -%}
+
+{%- assign sorted_tokens = sort_tokens | sort -%}
+
+{%- comment -%} Compute axis percentages in sorted order {%- endcomment -%}
+{%- assign pct_list = "" | split: "" -%}
+{%- for token in sorted_tokens -%}
+  {%- assign parts = token | split: "|" -%}
+  {%- assign orig_idx = parts[1] | plus: 0 -%}
+  {%- assign entry = include.entries[orig_idx] -%}
+
+  {%- assign y_idx = entry.year | plus: 0 -%}
+  {%- if entry.month and entry.month != "" -%}
+    {%- assign m_idx = entry.month | plus: 0 -%}
+    {%- if entry.day and entry.day != "" -%}
+      {%- assign d_idx = entry.day | plus: 0 -%}
+    {%- else -%}
+      {%- assign d_idx = 1 -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign m_idx = 1 -%}
+    {%- assign d_idx = 1 -%}
+  {%- endif -%}
+
+  {%- assign day_fraction = d_idx | minus: 1 | divided_by: 30.0 -%}
+  {%- assign entry_months = y_idx | times: 12 | plus: m_idx | plus: day_fraction -%}
+  {%- assign offset_months = entry_months | minus: include.axis_start_months -%}
+  {%- assign pct = offset_months | times: 100.0 | divided_by: include.total_months -%}
+  {%- assign pct_list = pct_list | push: pct -%}
+{%- endfor -%}
+
+{%- comment -%} Compute vertical stack depth & pack node descriptors {%- endcomment -%}
+{%- assign max_stack = 0 -%}
+{%- assign prepared_nodes = "" | split: "" -%}
+
+{%- for token in sorted_tokens -%}
+  {%- assign idx = forloop.index0 -%}
+  {%- assign parts = token | split: "|" -%}
+  {%- assign orig_idx = parts[1] | plus: 0 -%}
+  {%- assign pct = pct_list[idx] -%}
+
+  {%- assign stack_idx = 0 -%}
+  {%- assign has_more_below = false -%}
+  {%- for other_pct in pct_list -%}
+    {%- unless forloop.index0 == idx -%}
+      {%- assign diff = pct | minus: other_pct | abs -%}
+      {%- if diff < 0.05 -%}
+        {%- if forloop.index0 < idx -%}
+          {%- assign stack_idx = stack_idx | plus: 1 -%}
+        {%- else -%}
+          {%- assign has_more_below = true -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endfor -%}
+
+  {%- if stack_idx > max_stack -%}
+    {%- assign max_stack = stack_idx -%}
+  {%- endif -%}
+
+  {%- capture node_record -%}{{ orig_idx }}|{{ pct }}|{{ stack_idx }}|{{ has_more_below }}{%- endcapture -%}
+  {%- assign prepared_nodes = prepared_nodes | push: node_record -%}
+{%- endfor -%}

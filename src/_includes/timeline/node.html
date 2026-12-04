@@ -1,0 +1,42 @@
+{%- assign entry = include.entry -%}
+{%- assign pct = include.pct -%}
+{%- assign stack_idx = include.stack_idx -%}
+{%- assign month_names = include.month_names -%}
+
+{%- assign y_idx = entry.year | plus: 0 -%}
+{%- assign has_month = false -%}
+{%- if entry.month and entry.month != "" -%}
+  {%- assign m_idx = entry.month | plus: 0 -%}
+  {%- if m_idx >= 1 and m_idx <= 12 -%}
+    {%- assign has_month = true -%}
+    {%- assign month_label = month_names[m_idx] -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign has_day = false -%}
+{%- if has_month and entry.day and entry.day != "" -%}
+  {%- assign d_idx = entry.day | plus: 0 -%}
+  {%- if d_idx >= 1 and d_idx <= 31 -%}
+    {%- assign has_day = true -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- if has_month and has_day -%}
+  {%- capture date_display -%}{{ month_label }} {{ d_idx }}, {{ y_idx }}{%- endcapture -%}
+{%- elsif has_month -%}
+  {%- capture date_display -%}{{ month_label }} {{ y_idx }}{%- endcapture -%}
+{%- else -%}
+  {%- capture date_display -%}{{ y_idx }}{%- endcapture -%}
+{%- endif -%}
+
+<div class="timeline-node{% if pct < 18 %} align-left{% elsif pct > 82 %} align-right{% endif %}{% if stack_idx > 0 %} is-stacked{% endif %}{% if include.has_more_below %} has-stack-below{% endif %}"
+     style="left: {{ pct }}%; --stack-index: {{ stack_idx }};">
+  <button type="button" class="timeline-dot" aria-label="{{ entry.title }}{% if entry.subtitle %} · {{ entry.subtitle }}{% endif %}, {{ date_display }}"></button>
+  {% include timeline/tooltip.html
+     date_display=date_display
+     location=entry.location
+     title=entry.title
+     subtitle=entry.subtitle
+     description=entry.description
+  %}
+</div>

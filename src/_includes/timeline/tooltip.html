@@ -1,0 +1,10 @@
+<div class="timeline-tooltip" role="tooltip">
+  <div class="tooltip-date">{{ include.date_display }}{% if include.location %} · {{ include.location }}{% endif %}</div>
+  <div class="tooltip-title">{{ include.title }}</div>
+  {%- if include.subtitle -%}
+    <div class="tooltip-subtitle">{{ include.subtitle }}</div>
+  {%- endif -%}
+  {%- if include.description -%}
+    <p class="tooltip-description">{{ include.description }}</p>
+  {%- endif -%}
+</div>

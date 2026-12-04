@@ -6,7 +6,7 @@
   {% include timeline/compute-axis.html entries=raw_entries end_at_now=include.end_at_now %}
   {% include timeline/prepare-nodes.html entries=raw_entries axis_start_months=axis_start_months total_months=total_months %}
 
-  <div class="timeline" role="region" aria-label="{{ include.aria_label | default: 'Timeline' }}" style="--max-stack: {{ max_stack }};">
+  <div class="timeline" role="region" aria-label="{{ include.aria_label | default: 'Timeline' }}" style="--max-stack: {{ max_depth }};">
     <div class="timeline-track">
       {% include timeline/axis.html axis_start_year=axis_start_year tick_count=tick_count %}
 
@@ -14,12 +14,15 @@
         {%- assign parts = node | split: "|" -%}
         {%- assign orig_idx = parts[0] | plus: 0 -%}
         {%- assign current_entry = raw_entries[orig_idx] -%}
-        {%- assign pct = parts[1] | plus: 0 -%}
-        {%- assign stack_idx = parts[2] | plus: 0 -%}
+        {%- assign start_pct = parts[1] | plus: 0 -%}
+        {%- assign end_pct = parts[2] | plus: 0 -%}
+        {%- assign stack_idx = parts[3] | plus: 0 -%}
         {%- assign has_more_below = false -%}
-        {%- if parts[3] == "true" -%}{%- assign has_more_below = true -%}{%- endif -%}
+        {%- if parts[4] == "true" -%}{%- assign has_more_below = true -%}{%- endif -%}
+        {%- assign is_range = false -%}
+        {%- if parts[5] == "true" -%}{%- assign is_range = true -%}{%- endif -%}
 
-        {% include timeline/node.html entry=current_entry pct=pct stack_idx=stack_idx has_more_below=has_more_below month_names=month_names %}
+        {% include timeline/node.html entry=current_entry start_pct=start_pct end_pct=end_pct stack_idx=stack_idx has_more_below=has_more_below is_range=is_range month_names=month_names %}
       {%- endfor -%}
     </div>
   </div>

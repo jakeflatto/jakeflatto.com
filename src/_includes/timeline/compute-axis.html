@@ -3,24 +3,46 @@
 {%- assign max_year_has_subyear = false -%}
 
 {%- for entry in include.entries -%}
-  {%- assign y_val = entry.year | plus: 0 -%}
-  {%- assign m_val = 1 -%}
-  {%- assign d_val = 1 -%}
+  {%- assign y_start = entry.year | plus: 0 -%}
+  {%- assign m_start = 1 -%}
+  {%- assign d_start = 1 -%}
   {%- if entry.month and entry.month != "" -%}
-    {%- assign m_val = entry.month | plus: 0 -%}
+    {%- assign m_start = entry.month | plus: 0 -%}
     {%- if entry.day and entry.day != "" -%}
-      {%- assign d_val = entry.day | plus: 0 -%}
+      {%- assign d_start = entry.day | plus: 0 -%}
     {%- endif -%}
   {%- endif -%}
 
-  {%- if y_val < min_year -%}{%- assign min_year = y_val -%}{%- endif -%}
-  {%- if y_val > max_year -%}
-    {%- assign max_year = y_val -%}
+  {%- if y_start < min_year -%}{%- assign min_year = y_start -%}{%- endif -%}
+  {%- if y_start > max_year -%}
+    {%- assign max_year = y_start -%}
     {%- assign max_year_has_subyear = false -%}
   {%- endif -%}
-  {%- if y_val == max_year -%}
-    {%- if m_val > 1 or d_val > 1 -%}
+  {%- if y_start == max_year -%}
+    {%- if m_start > 1 or d_start > 1 -%}
       {%- assign max_year_has_subyear = true -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if entry.year_end and entry.year_end != "" -%}
+    {%- assign y_end = entry.year_end | plus: 0 -%}
+    {%- assign m_end = m_start -%}
+    {%- assign d_end = d_start -%}
+    {%- if entry.month_end and entry.month_end != "" -%}
+      {%- assign m_end = entry.month_end | plus: 0 -%}
+      {%- if entry.day_end and entry.day_end != "" -%}
+        {%- assign d_end = entry.day_end | plus: 0 -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if y_end > max_year -%}
+      {%- assign max_year = y_end -%}
+      {%- assign max_year_has_subyear = false -%}
+    {%- endif -%}
+    {%- if y_end == max_year -%}
+      {%- if m_end > 1 or d_end > 1 -%}
+        {%- assign max_year_has_subyear = true -%}
+      {%- endif -%}
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}

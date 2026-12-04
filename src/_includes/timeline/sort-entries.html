@@ -1,0 +1,73 @@
+{%- assign sort_tokens = "" | split: "" -%}
+{%- for entry in include.entries -%}
+  {%- assign orig_idx = forloop.index0 -%}
+  {%- assign y_sort = entry.year | plus: 0 -%}
+  {%- if entry.month and entry.month != "" -%}
+    {%- assign m_sort = entry.month | plus: 0 -%}
+    {%- if entry.day and entry.day != "" -%}
+      {%- assign d_sort = entry.day | plus: 0 -%}
+    {%- else -%}
+      {%- assign d_sort = 0 -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign m_sort = 1 -%}
+    {%- assign d_sort = 0 -%}
+  {%- endif -%}
+
+  {%- capture token -%}
+    {{- y_sort -}}-{%- if m_sort < 10 -%}0{%- endif -%}{{- m_sort -}}-{%- if d_sort < 10 -%}0{%- endif -%}{{- d_sort -}}-{%- if forloop.index < 10 -%}00{%- elsif forloop.index < 100 -%}0{%- endif -%}{{- forloop.index -}}|{{- orig_idx -}}
+  {%- endcapture -%}
+  {%- assign clean_token = token | strip -%}
+  {%- assign sort_tokens = sort_tokens | push: clean_token -%}
+{%- endfor -%}
+
+{%- assign sorted_tokens = sort_tokens | sort -%}
+
+{%- assign start_pct_list = "" | split: "" -%}
+{%- assign end_pct_list = "" | split: "" -%}
+{%- assign is_range_list = "" | split: "" -%}
+
+{%- for token in sorted_tokens -%}
+  {%- assign parts = token | split: "|" -%}
+  {%- assign orig_idx = parts[1] | plus: 0 -%}
+  {%- assign entry = include.entries[orig_idx] -%}
+
+  {%- assign y_idx = entry.year | plus: 0 -%}
+  {%- if entry.month and entry.month != "" -%}
+    {%- assign m_idx = entry.month | plus: 0 -%}
+    {%- if entry.day and entry.day != "" -%}
+      {%- assign d_idx = entry.day | plus: 0 -%}
+    {%- else -%}
+      {%- assign d_idx = 1 -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign m_idx = 1 -%}
+    {%- assign d_idx = 1 -%}
+  {%- endif -%}
+
+  {%- assign day_fraction = d_idx | minus: 1 | divided_by: 30.0 -%}
+  {%- assign start_months = y_idx | times: 12 | plus: m_idx | plus: day_fraction -%}
+  {%- assign start_pct = start_months | minus: include.axis_start_months | times: 100.0 | divided_by: include.total_months -%}
+  {%- assign start_pct_list = start_pct_list | push: start_pct -%}
+
+  {%- if entry.year_end and entry.year_end != "" -%}
+    {%- assign y_end = entry.year_end | plus: 0 -%}
+    {%- assign m_end = m_idx -%}
+    {%- assign d_end = d_idx -%}
+    {%- if entry.month_end and entry.month_end != "" -%}
+      {%- assign m_end = entry.month_end | plus: 0 -%}
+      {%- if entry.day_end and entry.day_end != "" -%}
+        {%- assign d_end = entry.day_end | plus: 0 -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- assign end_day_fraction = d_end | minus: 1 | divided_by: 30.0 -%}
+    {%- assign end_months = y_end | times: 12 | plus: m_end | plus: end_day_fraction -%}
+    {%- assign end_pct = end_months | minus: include.axis_start_months | times: 100.0 | divided_by: include.total_months -%}
+    {%- assign end_pct_list = end_pct_list | push: end_pct -%}
+    {%- assign is_range_list = is_range_list | push: "true" -%}
+  {%- else -%}
+    {%- assign end_pct_list = end_pct_list | push: start_pct -%}
+    {%- assign is_range_list = is_range_list | push: "false" -%}
+  {%- endif -%}
+{%- endfor -%}

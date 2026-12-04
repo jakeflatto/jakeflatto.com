@@ -1,0 +1,128 @@
+{%- assign max_point_stack = 0 -%}
+{%- for pct in include.start_pct_list -%}
+  {%- assign idx = forloop.index0 -%}
+  {%- if include.is_range_list[idx] == "false" -%}
+    {%- assign p_stack = 0 -%}
+    {%- for other_pct in include.start_pct_list -%}
+      {%- if forloop.index0 < idx and include.is_range_list[forloop.index0] == "false" -%}
+        {%- assign diff = pct | minus: other_pct | abs -%}
+        {%- if diff < 0.05 -%}
+          {%- assign p_stack = p_stack | plus: 1 -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if p_stack > max_point_stack -%}
+      {%- assign max_point_stack = p_stack -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign range_base_lane = max_point_stack | plus: 1 -%}
+{%- assign shuffle_mod = 7 -%}
+{%- assign raw_lanes = "" | split: "" -%}
+{%- assign used_lanes = "" | split: "" -%}
+{%- assign range_seq = 0 -%}
+
+{%- for token in include.sorted_tokens -%}
+  {%- assign idx = forloop.index0 -%}
+  {%- assign s_pct = include.start_pct_list[idx] -%}
+  {%- assign is_range = include.is_range_list[idx] -%}
+
+  {%- if is_range == "true" -%}
+    {%- assign chosen_slot = -1 -%}
+    {%- assign start_slot = range_seq | times: 5 | plus: 2 | modulo: shuffle_mod -%}
+
+    {%- for attempt in (0..6) -%}
+      {%- if chosen_slot == -1 -%}
+        {%- assign candidate_slot = start_slot | plus: attempt | modulo: shuffle_mod -%}
+        {%- assign collision = false -%}
+
+        {%- for prev_idx in (0..idx) -%}
+          {%- if prev_idx < idx and include.is_range_list[prev_idx] == "true" -%}
+            {%- assign prev_slot = raw_lanes[prev_idx] | plus: 0 -%}
+            {%- if prev_slot == candidate_slot -%}
+              {%- assign prev_end = include.end_pct_list[prev_idx] | plus: 2.5 -%}
+              {%- if s_pct < prev_end -%}
+                {%- assign collision = true -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- unless collision -%}
+          {%- assign chosen_slot = candidate_slot -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if chosen_slot == -1 -%}
+      {%- assign chosen_slot = 7 | plus: range_seq -%}
+    {%- endif -%}
+
+    {%- assign raw_lanes = raw_lanes | push: chosen_slot -%}
+    {%- assign slot_str = chosen_slot | append: "" -%}
+    {%- unless used_lanes contains slot_str -%}
+      {%- assign used_lanes = used_lanes | push: slot_str -%}
+    {%- endunless -%}
+    {%- assign range_seq = range_seq | plus: 1 -%}
+  {%- else -%}
+    {%- assign raw_lanes = raw_lanes | push: -1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign sorted_used_slots = "" | split: "" -%}
+{%- for slot_num in (0..20) -%}
+  {%- assign slot_str = slot_num | append: "" -%}
+  {%- if used_lanes contains slot_str -%}
+    {%- assign sorted_used_slots = sorted_used_slots | push: slot_str -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign max_depth = max_point_stack -%}
+{%- assign prepared_nodes = "" | split: "" -%}
+
+{%- for token in include.sorted_tokens -%}
+  {%- assign idx = forloop.index0 -%}
+  {%- assign parts = token | split: "|" -%}
+  {%- assign orig_idx = parts[1] | plus: 0 -%}
+  {%- assign s_pct = include.start_pct_list[idx] -%}
+  {%- assign e_pct = include.end_pct_list[idx] -%}
+  {%- assign is_range = include.is_range_list[idx] -%}
+
+  {%- if is_range == "true" -%}
+    {%- assign slot_str = raw_lanes[idx] | append: "" -%}
+    {%- assign compact_offset = 0 -%}
+    {%- for u_slot in sorted_used_slots -%}
+      {%- if u_slot == slot_str -%}{%- break -%}{%- endif -%}
+      {%- assign compact_offset = compact_offset | plus: 1 -%}
+    {%- endfor -%}
+
+    {%- assign final_lane = range_base_lane | plus: compact_offset -%}
+    {%- if final_lane > max_depth -%}{%- assign max_depth = final_lane -%}{%- endif -%}
+
+    {%- capture node_record -%}{{ orig_idx }}|{{ s_pct }}|{{ e_pct }}|{{ final_lane }}|false|true{%- endcapture -%}
+    {%- assign prepared_nodes = prepared_nodes | push: node_record -%}
+  {%- else -%}
+    {%- assign stack_idx = 0 -%}
+    {%- assign has_more_below = false -%}
+    {%- for other_pct in include.start_pct_list -%}
+      {%- unless forloop.index0 == idx -%}
+        {%- if include.is_range_list[forloop.index0] == "false" -%}
+          {%- assign diff = s_pct | minus: other_pct | abs -%}
+          {%- if diff < 0.05 -%}
+            {%- if forloop.index0 < idx -%}
+              {%- assign stack_idx = stack_idx | plus: 1 -%}
+            {%- else -%}
+              {%- assign has_more_below = true -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endfor -%}
+
+    {%- if stack_idx > max_depth -%}{%- assign max_depth = stack_idx -%}{%- endif -%}
+
+    {%- capture node_record -%}{{ orig_idx }}|{{ s_pct }}|{{ s_pct }}|{{ stack_idx }}|{{ has_more_below }}|false{%- endcapture -%}
+    {%- assign prepared_nodes = prepared_nodes | push: node_record -%}
+  {%- endif -%}
+{%- endfor -%}

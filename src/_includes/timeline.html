@@ -4,7 +4,8 @@
   {%- assign month_names = ",Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" | split: "," -%}
 
   {% include timeline/compute-axis.html entries=raw_entries end_at_now=include.end_at_now %}
-  {% include timeline/prepare-nodes.html entries=raw_entries axis_start_months=axis_start_months total_months=total_months %}
+  {% include timeline/sort-entries.html entries=raw_entries axis_start_months=axis_start_months total_months=total_months %}
+  {% include timeline/assign-lanes.html sorted_tokens=sorted_tokens start_pct_list=start_pct_list end_pct_list=end_pct_list is_range_list=is_range_list %}
 
   <div class="timeline" role="region" aria-label="{{ include.aria_label | default: 'Timeline' }}" style="--max-stack: {{ max_depth }};">
     <div class="timeline-track">

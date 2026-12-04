@@ -3,79 +3,13 @@
 {%- assign end_pct = include.end_pct -%}
 {%- assign stack_idx = include.stack_idx -%}
 {%- assign is_range = include.is_range -%}
-{%- assign month_names = include.month_names -%}
 
-{%- assign y_idx = entry.year | plus: 0 -%}
-{%- assign has_month = false -%}
-{%- if entry.month and entry.month != "" -%}
-  {%- assign m_idx = entry.month | plus: 0 -%}
-  {%- if m_idx >= 1 and m_idx <= 12 -%}
-    {%- assign has_month = true -%}
-    {%- assign month_label = month_names[m_idx] -%}
-  {%- endif -%}
-{%- endif -%}
-
-{%- assign has_day = false -%}
-{%- if has_month and entry.day and entry.day != "" -%}
-  {%- assign d_idx = entry.day | plus: 0 -%}
-  {%- if d_idx >= 1 and d_idx <= 31 -%}
-    {%- assign has_day = true -%}
-  {%- endif -%}
-{%- endif -%}
-
-{%- if has_month and has_day -%}
-  {%- capture start_date_display -%}{{ month_label }} {{ d_idx }}, {{ y_idx }}{%- endcapture -%}
-{%- elsif has_month -%}
-  {%- capture start_date_display -%}{{ month_label }} {{ y_idx }}{%- endcapture -%}
-{%- else -%}
-  {%- capture start_date_display -%}{{ y_idx }}{%- endcapture -%}
-{%- endif -%}
+{% include timeline/format-date.html entry=entry is_range=is_range month_names=include.month_names %}
 
 {%- if is_range -%}
-  {%- assign y_end = entry.year_end | plus: 0 -%}
-  {%- assign has_end_month = false -%}
-  {%- assign has_end_day = false -%}
-
-  {%- if entry.month_end and entry.month_end != "" -%}
-    {%- assign m_end = entry.month_end | plus: 0 -%}
-    {%- if m_end >= 1 and m_end <= 12 -%}
-      {%- assign has_end_month = true -%}
-      {%- assign end_month_label = month_names[m_end] -%}
-    {%- endif -%}
-    {%- if has_end_month and entry.day_end and entry.day_end != "" -%}
-      {%- assign d_end = entry.day_end | plus: 0 -%}
-      {%- if d_end >= 1 and d_end <= 31 -%}
-        {%- assign has_end_day = true -%}
-      {%- endif -%}
-    {%- endif -%}
-  {%- elsif has_month -%}
-    {%- assign has_end_month = true -%}
-    {%- assign end_month_label = month_label -%}
-    {%- if has_day -%}
-      {%- assign has_end_day = true -%}
-      {%- assign d_end = d_idx -%}
-    {%- endif -%}
-  {%- endif -%}
-
-  {%- if has_end_month and has_end_day -%}
-    {%- capture end_date_display -%}{{ end_month_label }} {{ d_end }}, {{ y_end }}{%- endcapture -%}
-  {%- elsif has_end_month -%}
-    {%- capture end_date_display -%}{{ end_month_label }} {{ y_end }}{%- endcapture -%}
-  {%- else -%}
-    {%- capture end_date_display -%}{{ y_end }}{%- endcapture -%}
-  {%- endif -%}
-
-  {%- capture date_display -%}{{ start_date_display }} – {{ end_date_display }}{%- endcapture -%}
   {%- assign span_pct = end_pct | minus: start_pct | at_least: 0 -%}
-{%- else -%}
-  {%- assign date_display = start_date_display -%}
-  {%- assign span_pct = 0 -%}
-{%- endif -%}
-
-{%- if is_range -%}
   <div class="timeline-range-stem" style="left: {{ start_pct }}%; --stack-index: {{ stack_idx }};"></div>
-  <div class="timeline-node is-range{% if start_pct < 18 %} align-left{% elsif end_pct > 82 %} align-right{% endif %}"
-       style="left: {{ start_pct }}%; width: {{ span_pct }}%; --stack-index: {{ stack_idx }};">
+  <div class="timeline-node is-range{% if start_pct < 18 %} align-left{% elsif end_pct > 82 %} align-right{% endif %}" style="left: {{ start_pct }}%; width: {{ span_pct }}%; --stack-index: {{ stack_idx }};">
     <button type="button" class="timeline-range-trigger" aria-label="{{ entry.title }}{% if entry.subtitle %} · {{ entry.subtitle }}{% endif %}, {{ date_display }}">
       <span class="timeline-dot" aria-hidden="true"></span>
       <span class="timeline-range-bar" aria-hidden="true"></span>
@@ -84,8 +18,7 @@
     {% include timeline/tooltip.html date_display=date_display location=entry.location title=entry.title subtitle=entry.subtitle description=entry.description %}
   </div>
 {%- else -%}
-  <div class="timeline-node{% if start_pct < 18 %} align-left{% elsif start_pct > 82 %} align-right{% endif %}{% if stack_idx > 0 %} is-stacked{% endif %}{% if include.has_more_below %} has-stack-below{% endif %}"
-       style="left: {{ start_pct }}%; --stack-index: {{ stack_idx }};">
+  <div class="timeline-node{% if start_pct < 18 %} align-left{% elsif start_pct > 82 %} align-right{% endif %}{% if stack_idx > 0 %} is-stacked{% endif %}{% if include.has_more_below %} has-stack-below{% endif %}" style="left: {{ start_pct }}%; --stack-index: {{ stack_idx }};">
     <button type="button" class="timeline-dot" aria-label="{{ entry.title }}{% if entry.subtitle %} · {{ entry.subtitle }}{% endif %}, {{ date_display }}"></button>
     {% include timeline/tooltip.html date_display=date_display location=entry.location title=entry.title subtitle=entry.subtitle description=entry.description %}
   </div>

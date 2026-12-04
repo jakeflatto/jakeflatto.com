@@ -14,7 +14,7 @@ I have 11 years of combined experience in Software Development: 6 as a Product M
 I bring my background in Product Management into my work daily: optimizing user experiences, refining team operations, and helping evaluate trade-offs between engineering effort and customer value. I am keenly interested in how data can be used not only to build rich systems, but also to evaluate both system performance and customer journeys.
 
 ## Professional Timeline
-{% include timeline.html %}
+{% include timeline.html data=site.data.work_history %}
 
 ## Personal Projects
 I have a small portfolio of personal projects - some active, some defunct. Check them out!

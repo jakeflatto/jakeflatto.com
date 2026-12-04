@@ -1,145 +1,185 @@
-{% assign raw_items = include.data | default: site.data.work_history %}
-{% if include.end_at_now == false %}
-  {% assign end_now = false %}
-{% elsif include.end_at_now == true %}
-  {% assign end_now = true %}
-{% elsif include.data %}
-  {% assign end_now = false %}
-{% else %}
-  {% assign end_now = true %}
-{% endif %}
-{% assign timeline_label = include.label | default: "Timeline" %}
+{%- assign raw_entries = include.data -%}
 
-{% if raw_items and raw_items.size > 0 %}
-  {% assign month_names = ",Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" | split: "," %}
+{%- if raw_entries and raw_entries.size > 0 -%}
+  {%- assign month_names = ",Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" | split: "," -%}
 
   {%- comment -%} Find earliest and latest year across all entries {%- endcomment -%}
-  {% assign min_year = 9999 %}
-  {% assign max_year = 0 %}
+  {%- assign min_year = 9999 -%}
+  {%- assign max_year = 0 -%}
+  {%- for entry in raw_entries -%}
+    {%- assign y_val = entry.year | default: entry.year_started | plus: 0 -%}
+    {%- if y_val < min_year -%}{%- assign min_year = y_val -%}{%- endif -%}
+    {%- if y_val > max_year -%}{%- assign max_year = y_val -%}{%- endif -%}
+  {%- endfor -%}
 
-  {% for item in raw_items %}
-    {% assign y_val = item.year | plus: 0 %}
-    {% if y_val < min_year %}
-      {% assign min_year = y_val %}
-    {% endif %}
-    {% if y_val > max_year %}
-      {% assign max_year = y_val %}
-    {% endif %}
-  {% endfor %}
+  {%- if include.end_at_now == true -%}
+    {%- assign current_year = "now" | date: "%Y" | plus: 0 -%}
+    {%- if current_year > max_year -%}{%- assign max_year = current_year -%}{%- endif -%}
+  {%- endif -%}
 
-  {% if end_now %}
-    {% assign current_year = "now" | date: "%Y" | plus: 0 %}
-    {% if current_year > max_year %}
-      {% assign max_year = current_year %}
-    {% endif %}
-  {% endif %}
+  {%- comment -%} Minimum-tick 3-year axis bounds {%- endcomment -%}
+  {%- assign axis_start_year = min_year -%}
+  {%- assign target_end = max_year | plus: 1 -%}
+  {%- assign raw_span = target_end | minus: axis_start_year -%}
+  {%- if raw_span < 3 -%}
+    {%- assign total_years = 3 -%}
+  {%- else -%}
+    {%- assign rem = raw_span | modulo: 3 -%}
+    {%- if rem == 0 -%}
+      {%- assign total_years = raw_span -%}
+    {%- else -%}
+      {%- assign add_years = 3 | minus: rem -%}
+      {%- assign total_years = raw_span | plus: add_years -%}
+    {%- endif -%}
+  {%- endif -%}
 
-  {%- comment -%}
-    Minimum-tick 3-year span:
-    Start at min_year and round (max_year + 1) up to the next multiple of 3 above min_year.
-  {%- endcomment -%}
-  {% assign axis_start_year = min_year %}
-  {% assign target_end = max_year | plus: 1 %}
-  {% assign raw_span = target_end | minus: axis_start_year %}
-  {% if raw_span < 3 %}
-    {% assign total_years = 3 %}
-  {% else %}
-    {% assign rem = raw_span | modulo: 3 %}
-    {% if rem == 0 %}
-      {% assign total_years = raw_span %}
-    {% else %}
-      {% assign add_years = 3 | minus: rem %}
-      {% assign total_years = raw_span | plus: add_years %}
-    {% endif %}
-  {% endif %}
+  {%- assign total_months = total_years | times: 12 -%}
+  {%- assign axis_start_months = axis_start_year | times: 12 | plus: 1 -%}
+  {%- assign tick_count = total_years | divided_by: 3 -%}
 
-  {% assign axis_end_year = axis_start_year | plus: total_years %}
-  {% assign total_months = total_years | times: 12.0 %}
-  {% assign axis_start_months = axis_start_year | times: 12 | plus: 1 %}
-  {% assign tick_count = total_years | divided_by: 3 %}
+  {%- comment -%} Build flat sortable strings "YYYY-MM-DD-III|orig_idx" so Liquid `sort` works cleanly {%- endcomment -%}
+  {%- assign sort_tokens = "" | split: "" -%}
+  {%- for entry in raw_entries -%}
+    {%- assign orig_idx = forloop.index0 -%}
+    {%- assign y_sort = entry.year | default: entry.year_started | plus: 0 -%}
+    {%- assign m_raw = entry.month | default: entry.month_started -%}
+    {%- if m_raw and m_raw != "" -%}
+      {%- assign m_sort = m_raw | plus: 0 -%}
+      {%- if entry.day and entry.day != "" -%}
+        {%- assign d_sort = entry.day | plus: 0 -%}
+      {%- else -%}
+        {%- assign d_sort = 0 -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- assign m_sort = 6 -%}
+      {%- assign d_sort = 15 -%}
+    {%- endif -%}
 
-  {%- comment -%} Stable multi-pass sort preserves original YAML order for identical dates {%- endcomment -%}
-  {% assign sorted_items = raw_items | sort: "day" | sort: "month" | sort: "year" %}
+    {%- capture token -%}
+      {{- y_sort -}}-{%- if m_sort < 10 -%}0{%- endif -%}{{- m_sort -}}-{%- if d_sort < 10 -%}0{%- endif -%}{{- d_sort -}}-{%- if forloop.index < 10 -%}00{%- elsif forloop.index < 100 -%}0{%- endif -%}{{- forloop.index -}}|{{- orig_idx -}}
+    {%- endcapture -%}
+    {%- assign clean_token = token | strip -%}
+    {%- assign sort_tokens = sort_tokens | push: clean_token -%}
+  {%- endfor -%}
 
-  {%- comment -%} Build sentinel-padded key string so split never drops consecutive matches {%- endcomment -%}
-  {% assign all_date_keys = "_" %}
-  {% for item in sorted_items %}
-    {% assign d_key = item.day | default: 0 | plus: 0 %}
-    {% assign m_key = item.month | plus: 0 %}
-    {% assign y_key = item.year | plus: 0 %}
-    {% capture key_token %}[{{ y_key }}-{{ m_key }}-{{ d_key }}]_{% endcapture %}
-    {% assign all_date_keys = all_date_keys | append: key_token %}
-  {% endfor %}
+  {%- assign sorted_tokens = sort_tokens | sort -%}
 
-  {% assign seen_date_keys = "_" %}
-  {% assign dot_spacing_px = 16.0 %}
-
-  <div class="work-timeline" role="region" aria-label="{{ timeline_label }}">
+  <div class="work-timeline" role="region" aria-label="{{ include.aria_label | default: 'Timeline' }}">
     <div class="timeline-track">
       <div class="timeline-line"></div>
 
       {%- comment -%} 3-Year Axis Tick Marks & Labels {%- endcomment -%}
-      {% for t in (0..tick_count) %}
-        {% assign tick_year = t | times: 3 | plus: axis_start_year %}
-        {% assign tick_pct = t | times: 100.0 | divided_by: tick_count %}
+      {%- for t in (0..tick_count) -%}
+        {%- assign tick_year = t | times: 3 | plus: axis_start_year -%}
+        {%- assign tick_pct = t | times: 100.0 | divided_by: tick_count -%}
         <div class="timeline-tick" style="left: {{ tick_pct }}%;">
           <span class="tick-mark"></span>
           <span class="tick-label">{{ tick_year }}</span>
         </div>
-      {% endfor %}
+      {%- endfor -%}
 
-      {%- comment -%} Milestone Nodes with Automatic Same-Date Cluster Spacing {%- endcomment -%}
-      {% for item in sorted_items %}
-        {% assign m_idx = item.month | plus: 0 %}
-        {% assign y_idx = item.year | plus: 0 %}
-        {% assign month_label = month_names[m_idx] %}
+      {%- comment -%} Precompute percentages in sorted order so same-date nodes fan out cleanly {%- endcomment -%}
+      {%- assign pct_list = "" | split: "" -%}
+      {%- for token in sorted_tokens -%}
+        {%- assign parts = token | split: "|" -%}
+        {%- assign orig_idx = parts[1] | plus: 0 -%}
+        {%- assign entry = raw_entries[orig_idx] -%}
 
-        {% if item.day %}
-          {% assign d_idx = item.day | plus: 0 %}
-          {% assign day_fraction = d_idx | minus: 1 | divided_by: 30.4375 %}
-          {% capture date_display %}{{ month_label }} {{ d_idx }}, {{ y_idx }}{% endcapture %}
-        {% else %}
-          {% assign d_idx = 0 %}
-          {% assign day_fraction = 0 %}
-          {% capture date_display %}{{ month_label }} {{ y_idx }}{% endcapture %}
-        {% endif %}
+        {%- assign y_idx = entry.year | default: entry.year_started | plus: 0 -%}
+        {%- assign m_raw = entry.month | default: entry.month_started -%}
+        {%- if m_raw and m_raw != "" -%}
+          {%- assign m_idx = m_raw | plus: 0 -%}
+          {%- if entry.day and entry.day != "" -%}
+            {%- assign d_idx = entry.day | plus: 0 -%}
+          {%- else -%}
+            {%- assign d_idx = 1 -%}
+          {%- endif -%}
+          {%- assign day_fraction = d_idx | minus: 1 | divided_by: 30.0 -%}
+          {%- assign entry_months = y_idx | times: 12 | plus: m_idx | plus: day_fraction -%}
+        {%- else -%}
+          {%- assign entry_months = y_idx | times: 12 | plus: 1 -%}
+        {%- endif -%}
 
-        {% capture current_token %}[{{ y_idx }}-{{ m_idx }}-{{ d_idx }}]{% endcapture %}
+        {%- assign offset_months = entry_months | minus: axis_start_months -%}
+        {%- assign pct = offset_months | times: 100.0 | divided_by: total_months -%}
+        {%- assign pct_list = pct_list | push: pct -%}
+      {%- endfor -%}
 
-        {%- comment -%} Count total occurrences & prior occurrences of this exact date {%- endcomment -%}
-        {% assign total_parts = all_date_keys | split: current_token %}
-        {% assign group_size = total_parts.size | minus: 1 %}
-        {% assign seen_parts = seen_date_keys | split: current_token %}
-        {% assign dup_index = seen_parts.size | minus: 1 %}
-        {% assign seen_date_keys = seen_date_keys | append: current_token | append: "_" %}
+      {%- comment -%} Milestone Nodes {%- endcomment -%}
+      {%- for token in sorted_tokens -%}
+        {%- assign idx = forloop.index0 -%}
+        {%- assign parts = token | split: "|" -%}
+        {%- assign orig_idx = parts[1] | plus: 0 -%}
+        {%- assign entry = raw_entries[orig_idx] -%}
+        {%- assign pct = pct_list[idx] -%}
 
-        {%- comment -%} Center the cluster symmetrically around the true date position {%- endcomment -%}
-        {% assign center_offset = group_size | minus: 1 | divided_by: 2.0 %}
-        {% assign nudge_px = dup_index | minus: center_offset | times: dot_spacing_px %}
+        {%- assign y_idx = entry.year | default: entry.year_started | plus: 0 -%}
+        {%- assign m_raw = entry.month | default: entry.month_started -%}
+        {%- assign has_month = false -%}
+        {%- if m_raw and m_raw != "" -%}
+          {%- assign m_idx = m_raw | plus: 0 -%}
+          {%- if m_idx >= 1 and m_idx <= 12 -%}
+            {%- assign has_month = true -%}
+            {%- assign month_label = month_names[m_idx] -%}
+          {%- endif -%}
+        {%- endif -%}
 
-        {% assign item_months = y_idx | times: 12 | plus: m_idx | plus: day_fraction %}
-        {% assign offset_months = item_months | minus: axis_start_months %}
-        {% assign pct = offset_months | times: 100.0 | divided_by: total_months %}
+        {%- assign has_day = false -%}
+        {%- if has_month and entry.day and entry.day != "" -%}
+          {%- assign d_idx = entry.day | plus: 0 -%}
+          {%- if d_idx >= 1 and d_idx <= 31 -%}
+            {%- assign has_day = true -%}
+          {%- endif -%}
+        {%- endif -%}
+
+        {%- if has_month and has_day -%}
+          {%- capture date_display -%}{{ month_label }} {{ d_idx }}, {{ y_idx }}{%- endcapture -%}
+        {%- elsif has_month -%}
+          {%- capture date_display -%}{{ month_label }} {{ y_idx }}{%- endcapture -%}
+        {%- else -%}
+          {%- capture date_display -%}{{ y_idx }}{%- endcapture -%}
+        {%- endif -%}
+
+        {%- comment -%} Fan out overlapping nodes with 16px horizontal spacing {%- endcomment -%}
+        {%- assign same_before = 0 -%}
+        {%- assign same_total = 1 -%}
+        {%- for other_pct in pct_list -%}
+          {%- unless forloop.index0 == idx -%}
+            {%- assign diff = pct | minus: other_pct | abs -%}
+            {%- if diff < 0.05 -%}
+              {%- assign same_total = same_total | plus: 1 -%}
+              {%- if forloop.index0 < idx -%}
+                {%- assign same_before = same_before | plus: 1 -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+
+        {%- assign shift_px = 0 -%}
+        {%- if same_total > 1 -%}
+          {%- assign center_offset = same_total | minus: 1 | divided_by: 2.0 -%}
+          {%- assign shift_px = same_before | minus: center_offset | times: 16 -%}
+        {%- endif -%}
+
+        {%- assign node_title = entry.title | default: entry.position -%}
+        {%- assign node_subtitle = entry.subtitle | default: entry.employer -%}
+        {%- assign node_desc = entry.description | default: entry.summary -%}
 
         <div class="timeline-node{% if pct < 18 %} align-left{% elsif pct > 82 %} align-right{% endif %}"
-             style="left: calc({{ pct }}% + {{ nudge_px }}px);">
-          <button type="button"
-                  class="timeline-dot"
-                  aria-label="{{ item.title }}{% if item.subtitle %} — {{ item.subtitle }}{% endif %}, {{ date_display }}{% if item.location %} ({{ item.location }}){% endif %}">
-          </button>
-
+             style="left: {% if shift_px != 0 %}calc({{ pct }}% + {{ shift_px }}px){% else %}{{ pct }}%{% endif %};">
+          <button type="button" class="timeline-dot" aria-label="{{ node_title }}{% if node_subtitle %} · {{ node_subtitle }}{% endif %}, {{ date_display }}"></button>
           <div class="timeline-tooltip" role="tooltip">
-            <div class="tooltip-date">{{ date_display }}{% if item.location %} · {{ item.location }}{% endif %}</div>
-            <div class="tooltip-role">{{ item.title }}</div>
-            {% if item.subtitle %}
-              <div class="tooltip-employer">{{ item.subtitle }}</div>
-            {% endif %}
-            {% if item.description %}
-              <p class="tooltip-summary">{{ item.description }}</p>
-            {% endif %}
+            <div class="tooltip-date">{{ date_display }}{% if entry.location %} · {{ entry.location }}{% endif %}</div>
+            <div class="tooltip-role">{{ node_title }}</div>
+            {%- if node_subtitle -%}
+              <div class="tooltip-employer">{{ node_subtitle }}</div>
+            {%- endif -%}
+            {%- if node_desc -%}
+              <p class="tooltip-summary">{{ node_desc }}</p>
+            {%- endif -%}
           </div>
         </div>
-      {% endfor %}
+      {%- endfor -%}
     </div>
   </div>
-{% endif %}
+{%- endif -%}

@@ -21,6 +21,11 @@
 @import "timeline";
 @import "tech";
 
+body {
+  background-color: $page-bg-color;
+}
+
+
 .main-content .text-purple {
   color: $header-bg-color-secondary;
 }

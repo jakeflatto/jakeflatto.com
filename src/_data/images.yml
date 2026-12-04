@@ -118,6 +118,11 @@ topology-cover:
   src: topology.jpg
   alt: "A visual representation of a coffee cup morphing into a donut"
 
+# Music
+pop-punk-cover:
+  src: favorite_pop_punk_albums.jpg
+  alt: "Four of my favorite pop punk albums"
+
 # Television
 dramedies-cover:
   src: shrinking.jpg

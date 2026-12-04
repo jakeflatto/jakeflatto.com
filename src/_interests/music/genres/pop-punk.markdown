@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Pop-Punk
+image: pop-punk-cover
 ---
 
 ## My Personal Journey with Pop Punk Through the Years

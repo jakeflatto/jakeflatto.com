@@ -37,3 +37,7 @@ gh_pages:
 jekyll:
   url: https://jekyllrb.com/
   label: "Jekyll"
+
+rick_roll:
+  url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+  label: "Rick Roll"

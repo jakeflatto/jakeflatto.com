@@ -1,12 +1,119 @@
 {% assign id = include.id | default: "q6EoRBvdVPQ" %}
 {% assign ratio = include.aspect_ratio | default: "16 / 9" %}
+{% assign start_sec = include.start | default: 0 %}
+{% assign end_sec = include.end %}
+{% assign uid = id | append: "-" | append: start_sec | append: "-" | append: end_sec %}
+{% assign yt_host = "https://" | append: "www." | append: "youtube.com" %}
 
 {% capture iframe_style %}aspect-ratio: {{ ratio }};{% if include.width %} max-width: {{ include.width }}px; width: 100%; height: auto;{% elsif include.height %} max-height: {{ include.height }}px; height: 100%; width: auto;{% endif %}{% endcapture %}
 
 <iframe
-  src="https://youtube.com/embed/{{ id }}"
+  id="yt-clip-{{ uid }}"
+  class="yt-clip-frame"
+  src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
   style="{{ iframe_style }}"
   title="{{ include.title | default: 'YouTube video player' }}"
+  data-start="{{ start_sec }}"
+  {% if end_sec %}data-end="{{ end_sec }}"{% endif %}
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  referrerpolicy="strict-origin-when-cross-origin"
   allowfullscreen>
 </iframe>
+
+{% if end_sec %}
+<script>
+  (function() {
+    function initClipPlayer(iframe) {
+      if (!iframe || iframe.dataset.ytInitialized) return;
+      iframe.dataset.ytInitialized = 'true';
+
+      const startTime = parseFloat(iframe.dataset.start) || 0;
+      const endTime = parseFloat(iframe.dataset.end);
+      if (isNaN(endTime)) return;
+
+      let checkInterval = null;
+      let clipEnded = false;
+      let manualScrubbed = false;
+      let lastTime = null;
+
+      new YT.Player(iframe.id, {
+        events: {
+          onStateChange: function(event) {
+            if (manualScrubbed) {
+              clearInterval(checkInterval);
+              return;
+            }
+
+            const currentTime = event.target.getCurrentTime();
+
+            // Only check for manual scrubbing once initial playback position is established
+            if (
+              lastTime !== null &&
+              (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.PLAYING) &&
+              Math.abs(currentTime - lastTime) > 1.5
+            ) {
+              manualScrubbed = true;
+              clipEnded = false;
+              clearInterval(checkInterval);
+              return;
+            }
+
+            // Jump back to startTime immediately on BUFFERING or PLAYING after clip ended
+            if (
+              clipEnded &&
+              (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.PLAYING)
+            ) {
+              clipEnded = false;
+              lastTime = startTime;
+              event.target.seekTo(startTime, true);
+              return;
+            }
+
+            if (event.data === YT.PlayerState.PLAYING) {
+              if (lastTime === null) {
+                lastTime = currentTime;
+              }
+
+              clearInterval(checkInterval);
+              checkInterval = setInterval(function() {
+                const now = event.target.getCurrentTime();
+
+                if (lastTime !== null && Math.abs(now - lastTime) > 1.5) {
+                  manualScrubbed = true;
+                  clipEnded = false;
+                  clearInterval(checkInterval);
+                  return;
+                }
+
+                lastTime = now;
+
+                if (now >= endTime) {
+                  clearInterval(checkInterval);
+                  clipEnded = true;
+                  lastTime = endTime;
+                  event.target.pauseVideo();
+                }
+              }, 200);
+            } else {
+              clearInterval(checkInterval);
+            }
+          }
+        }
+      });
+    }
+
+    if (!window.ytApiLoaded) {
+      window.ytApiLoaded = true;
+      const tag = document.createElement('script');
+      tag.src = ['https://www', 'youtube', 'com/iframe_api'].join('.');
+      document.head.appendChild(tag);
+
+      window.onYouTubeIframeAPIReady = function() {
+        document.querySelectorAll('iframe.yt-clip-frame[data-end]').forEach(initClipPlayer);
+      };
+    } else if (window.YT && window.YT.Player) {
+      document.querySelectorAll('iframe.yt-clip-frame[data-end]').forEach(initClipPlayer);
+    }
+  })();
+</script>
+{% endif %}

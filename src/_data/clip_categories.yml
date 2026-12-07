@@ -1,0 +1,49 @@
+af-character:
+  show: "Almost Friday"
+  label: "Character"
+  description: "The boys or their guests show off one of their classic original characters."
+
+af-story:
+  show: "Almost Friday"
+  label: "Story"
+  description: "The boys or their guests tell a funny story about the crazy things they get up to in the biz (the show biz)."
+
+af-organic:
+  show: "Almost Friday"
+  label: "Organic"
+  description: "Sometimes the boys or their guests are just funny off the dome, without any planning or prep."
+
+af-prepped:
+  show: "Almost Friday"
+  label: "Prepped"
+  description: "The boys or their guests bring a prepared bit of some kind, perhaps a gift or a ruse."
+
+af-song:
+  show: "Almost Friday"
+  label: "Song"
+  description: "The boys or their guests perform an original, heartfelt song."
+
+af-crunter:
+  show: "Almost Friday"
+  label: "Crunter"
+  description: "The boys or their guests show off a crunter (aka, crimper or cracker) as part of their infamous 'Cracker of the Week' segment."
+
+bcs-character:
+  show: "Business Casual"
+  label: "Character"
+  description: "The boys or their guests show off one of their classic original characters."
+
+bcs-story:
+  show: "Business Casual"
+  label: "Story"
+  description: "The boys or their guests tell a funny story about the crazy things they get up to in the biz (the show biz)."
+
+bcs-organic:
+  show: "Business Casual"
+  label: "Organic"
+  description: "Sometimes the boys or their guests are just funny off the dome, without any planning or prep."
+
+bcs-prepped:
+  show: "Business Casual"
+  label: "Prepped"
+  description: "The boys or their guests bring a prepared bit of some kind, perhaps a gift or a ruse."

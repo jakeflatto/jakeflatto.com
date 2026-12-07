@@ -1,4 +1,6 @@
 {% assign clips_source = include.data | default: site.data.yt_clips %}
+{% assign categories_data = include.categories | default: site.data.clip_categories %}
+{% assign show_filter = include.show %}
 {% assign total_clips = clips_source | size %}
 {% assign collection_uid = include.id | default: "default" %}
 {% assign page_size = include.page_size | default: 10 %}
@@ -41,14 +43,45 @@
           {% assign clean_cat = cat | remove: "||" | strip %}
           {% if clean_cat != "" %}
             {% assign color_idx = forloop.index0 | modulo: 7 %}
+            {% assign clean_cat_lower = clean_cat | downcase %}
+            {% assign cat_description = "" %}
+            {% assign cat_display_label = clean_cat %}
+
+            {%- comment -%} Look up category description in clip_categories data file {%- endcomment -%}
+            {% if categories_data %}
+              {% for meta_entry in categories_data %}
+                {% assign meta_key = meta_entry[0] | downcase %}
+                {% assign meta = meta_entry[1] %}
+                {% assign meta_label_lower = meta.label | default: "" | downcase %}
+                {% assign show_matches = true %}
+                {% if show_filter and meta.show != show_filter %}
+                  {% assign show_matches = false %}
+                {% endif %}
+
+                {% if show_matches %}
+                  {% if meta_label_lower == clean_cat_lower or meta_key == clean_cat_lower %}
+                    {% assign cat_description = meta.description | default: "" %}
+                    {% if meta.label and meta.label != "" %}
+                      {% assign cat_display_label = meta.label %}
+                    {% endif %}
+                    {% break %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+
             <button
               type="button"
-              class="clip-filter-pill"
-              data-category="{{ clean_cat | downcase | escape }}"
+              class="clip-filter-pill{% if cat_description != '' %} has-tooltip{% endif %}"
+              data-category="{{ clean_cat_lower | escape }}"
               data-color-index="{{ color_idx }}"
+              {% if cat_description != "" %}
+                data-tooltip="{{ cat_description | escape }}"
+                aria-description="{{ cat_description | escape }}"
+              {% endif %}
               aria-pressed="false"
             >
-              {{ clean_cat }}
+              {{ cat_display_label }}
             </button>
           {% endif %}
         {% endfor %}
@@ -77,9 +110,12 @@
       {% endfor %}
       {% assign display_title = clip.title | default: fallback_title | strip %}
 
-      {%- comment -%} Match category index for consistent color assignment {%- endcomment -%}
+      {%- comment -%} Match category index & tooltip metadata {%- endcomment -%}
       {% assign card_color_idx = 0 %}
+      {% assign card_cat_desc = "" %}
+      {% assign card_cat_label = clip.category %}
       {% if clip.category and clip.category != "" %}
+        {% assign clip_cat_lower = clip.category | downcase %}
         {% for cat in categories %}
           {% assign clean_cat = cat | remove: "||" | strip %}
           {% if clean_cat == clip.category %}
@@ -87,6 +123,56 @@
             {% break %}
           {% endif %}
         {% endfor %}
+
+        {% if categories_data %}
+          {% for meta_entry in categories_data %}
+            {% assign meta_key = meta_entry[0] | downcase %}
+            {% assign meta = meta_entry[1] %}
+            {% assign meta_label_lower = meta.label | default: "" | downcase %}
+            {% assign show_matches = true %}
+            {% if show_filter and meta.show != show_filter %}
+              {% assign show_matches = false %}
+            {% endif %}
+
+            {% if show_matches %}
+              {% if meta_label_lower == clip_cat_lower or meta_key == clip_cat_lower %}
+                {% assign card_cat_desc = meta.description | default: "" %}
+                {% if meta.label and meta.label != "" %}
+                  {% assign card_cat_label = meta.label %}
+                {% endif %}
+                {% break %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endif %}
+
+      {%- comment -%} Format start timestamp as HH:MM:SS (or MM:SS if HH is 00) {%- endcomment -%}
+      {% assign s_num = clip.start | default: 0 | plus: 0 %}
+      {% assign s_hours = s_num | divided_by: 3600 %}
+      {% assign s_rem = s_num | modulo: 3600 %}
+      {% assign s_mins = s_rem | divided_by: 60 %}
+      {% assign s_secs = s_rem | modulo: 60 %}
+      {% capture start_formatted -%}
+        {%- if s_hours > 0 %}{% if s_hours < 10 %}0{% endif %}{{ s_hours }}:{% endif -%}
+        {%- if s_mins < 10 %}0{% endif %}{{ s_mins }}:
+        {%- if s_secs < 10 %}0{% endif %}{{ s_secs }}
+      {%- endcapture %}
+
+      {%- comment -%} Format end timestamp as HH:MM:SS (or MM:SS if HH is 00) when present {%- endcomment -%}
+      {% assign has_end = false %}
+      {% if clip.end != nil and clip.end != "" %}
+        {% assign has_end = true %}
+        {% assign e_num = clip.end | plus: 0 %}
+        {% assign e_hours = e_num | divided_by: 3600 %}
+        {% assign e_rem = e_num | modulo: 3600 %}
+        {% assign e_mins = e_rem | divided_by: 60 %}
+        {% assign e_secs = e_rem | modulo: 60 %}
+        {% capture end_formatted -%}
+          {%- if e_hours > 0 %}{% if e_hours < 10 %}0{% endif %}{{ e_hours }}:{% endif -%}
+          {%- if e_mins < 10 %}0{% endif %}{{ e_mins }}:
+          {%- if e_secs < 10 %}0{% endif %}{{ e_secs }}
+        {%- endcapture %}
       {% endif %}
 
       <article
@@ -99,7 +185,17 @@
         <div class="clip-card-header">
           <h3 class="clip-card-title">{{ display_title }}</h3>
           {% if clip.category and clip.category != "" %}
-            <span class="clip-card-category" data-color-index="{{ card_color_idx }}">{{ clip.category }}</span>
+            <span
+              class="clip-card-category{% if card_cat_desc != '' %} has-tooltip{% endif %}"
+              data-color-index="{{ card_color_idx }}"
+              {% if card_cat_desc != "" %}
+                tabindex="0"
+                data-tooltip="{{ card_cat_desc | escape }}"
+                aria-label="{{ card_cat_label | escape }}: {{ card_cat_desc | escape }}"
+              {% endif %}
+            >
+              {{ card_cat_label }}
+            </span>
           {% endif %}
         </div>
 
@@ -115,6 +211,16 @@
             title=display_title
             width=include.width
           %}
+
+          {% if has_end or s_num > 0 %}
+            <div class="clip-card-timestamps">
+              {% if has_end %}
+                Clip: {{ start_formatted }} – {{ end_formatted }}
+              {% else %}
+                Clip starts at {{ start_formatted }}
+              {% endif %}
+            </div>
+          {% endif %}
         </div>
       </article>
     {% endfor %}
@@ -123,7 +229,6 @@
   <div class="clip-scroll-sentinel" aria-hidden="true"></div>
   <p class="clip-empty-state" hidden>No matching clips found.</p>
 </div>
-
 
 <script>
   (function() {
@@ -166,6 +271,11 @@
     function revealCard(card, staggerIndex, forceReplay) {
       if (card.hidden || forceReplay) {
         card.hidden = false;
+
+        const iframe = card.querySelector('iframe.yt-clip-frame');
+        if (iframe && window.YT && window.YT.Player && typeof window.initYtClipPlayer === 'function') {
+          window.initYtClipPlayer(iframe);
+        }
 
         if (prefersReducedMotion.matches) {
           card.style.animation = 'none';

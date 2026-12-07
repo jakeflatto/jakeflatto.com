@@ -1,23 +1,27 @@
-{% assign clip = site.data.yt_clips[include.clip] %}
+{% if include.clip %}
+  {% assign lookup_clip = site.data.yt_clips[include.clip] %}
+{% else %}
+  {% assign lookup_clip = nil %}
+{% endif %}
 
-{% assign id = include.id | default: clip.id | default: "q6EoRBvdVPQ" %}
+{% assign id = include.id | default: lookup_clip.id | default: "q6EoRBvdVPQ" %}
 {% assign ratio = include.aspect_ratio | default: "16 / 9" %}
-{% assign start_sec = include.start | default: clip.start | default: 0 %}
-{% assign end_sec = include.end | default: clip.end %}
-{% assign iframe_title = include.title | default: clip.title | default: "YouTube video player" %}
+{% assign start_sec = include.start | default: lookup_clip.start | default: 0 | plus: 0 %}
+{% assign end_sec = include.end | default: lookup_clip.end %}
+{% assign iframe_title = include.title | default: lookup_clip.title | default: "YouTube video player" %}
 {% assign uid = id | append: "-" | append: start_sec | append: "-" | append: end_sec %}
 {% assign yt_host = "https://" | append: "www." | append: "youtube.com" %}
 
+{% capture watch_url %}{{ yt_host }}/watch?v={{ id }}{% if start_sec > 0 %}&t={{ start_sec }}s{% endif %}{% endcapture %}
 {% capture iframe_style %}aspect-ratio: {{ ratio }};{% if include.width %} max-width: {{ include.width }}px; width: 100%; height: auto;{% elsif include.height %} max-height: {{ include.height }}px; height: 100%; width: auto;{% endif %}{% endcapture %}
 
-<div class="yt-clip-wrapper">
+<div class="yt-clip-wrapper" style="{{ iframe_style }}">
   <iframe
     id="yt-clip-{{ uid }}"
     class="yt-clip-frame"
     src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
     style="{{ iframe_style }}"
     title="{{ iframe_title }}"
-    loading="lazy"
     data-start="{{ start_sec }}"
     {% if end_sec %}data-end="{{ end_sec }}"{% endif %}
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -35,22 +39,35 @@
     </button>
   </div>
   {% endif %}
+
+  <div class="yt-unavailable-overlay" hidden>
+    <p class="yt-unavailable-text">Embedding is disabled for this video by the uploader.</p>
+    <a href="{{ watch_url }}" target="_blank" rel="noopener noreferrer" class="yt-watch-btn">
+      <span>Watch on YouTube</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+      </svg>
+    </a>
+  </div>
 </div>
 
-{% if end_sec %}
 <script>
   (function() {
-    function initClipPlayer(iframe) {
+    window.initYtClipPlayer = function(iframe) {
       if (!iframe || iframe.dataset.ytInitialized) return;
+      if (iframe.closest('[hidden]')) return;
+
       iframe.dataset.ytInitialized = 'true';
 
       const wrapper = iframe.closest('.yt-clip-wrapper');
       const overlay = wrapper ? wrapper.querySelector('.yt-replay-overlay') : null;
       const replayBtn = wrapper ? wrapper.querySelector('.yt-replay-badge') : null;
+      const unavailableOverlay = wrapper ? wrapper.querySelector('.yt-unavailable-overlay') : null;
 
       const startTime = parseFloat(iframe.dataset.start) || 0;
-      const endTime = parseFloat(iframe.dataset.end);
-      if (isNaN(endTime)) return;
+      const rawEnd = iframe.dataset.end;
+      const endTime = rawEnd !== undefined && rawEnd !== '' ? parseFloat(rawEnd) : NaN;
+      const hasEndTime = !isNaN(endTime);
 
       let checkInterval = null;
       let clipEnded = false;
@@ -67,9 +84,22 @@
         }
       }
 
+      function showUnavailableFallback() {
+        clearInterval(checkInterval);
+        setOverlayVisible(false);
+        if (unavailableOverlay) {
+          unavailableOverlay.hidden = false;
+        }
+      }
+
       const player = new YT.Player(iframe.id, {
         events: {
+          onError: function() {
+            showUnavailableFallback();
+          },
           onStateChange: function(event) {
+            if (!hasEndTime) return;
+
             if (manualScrubbed) {
               setOverlayVisible(false);
               clearInterval(checkInterval);
@@ -138,26 +168,35 @@
 
       iframe.ytPlayer = player;
 
-      window.addEventListener('blur', function() {
-        setTimeout(function() {
-          if (document.activeElement === iframe && overlay && !overlay.hidden) {
-            manualScrubbed = true;
-            clipEnded = false;
-            clearInterval(checkInterval);
-            setOverlayVisible(false);
-          }
-        }, 0);
-      });
-
-      if (replayBtn) {
-        replayBtn.addEventListener('click', function() {
-          clipEnded = false;
-          lastTime = startTime;
-          setOverlayVisible(false);
-          player.seekTo(startTime, true);
-          player.playVideo();
+      if (hasEndTime) {
+        window.addEventListener('blur', function() {
+          setTimeout(function() {
+            if (document.activeElement === iframe && overlay && !overlay.hidden) {
+              manualScrubbed = true;
+              clipEnded = false;
+              clearInterval(checkInterval);
+              setOverlayVisible(false);
+            }
+          }, 0);
         });
+
+        if (replayBtn) {
+          replayBtn.addEventListener('click', function() {
+            clipEnded = false;
+            lastTime = startTime;
+            setOverlayVisible(false);
+            player.seekTo(startTime, true);
+            player.playVideo();
+          });
+        }
       }
+    };
+
+    function bindVisibleIframes() {
+      document.querySelectorAll('iframe.yt-clip-frame').forEach(function(iframe) {
+        if (iframe.closest('[hidden]')) return;
+        window.initYtClipPlayer(iframe);
+      });
     }
 
     if (!window.ytApiLoaded) {
@@ -167,11 +206,10 @@
       document.head.appendChild(tag);
 
       window.onYouTubeIframeAPIReady = function() {
-        document.querySelectorAll('iframe.yt-clip-frame[data-end]').forEach(initClipPlayer);
+        bindVisibleIframes();
       };
     } else if (window.YT && window.YT.Player) {
-      document.querySelectorAll('iframe.yt-clip-frame[data-end]').forEach(initClipPlayer);
+      bindVisibleIframes();
     }
   })();
 </script>
-{% endif %}

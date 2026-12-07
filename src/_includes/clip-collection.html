@@ -255,27 +255,15 @@
     }
 
     function pauseHiddenCard(card) {
-      const iframe = card.querySelector('iframe.yt-clip-frame');
-      if (!iframe) return;
-
-      if (iframe.ytPlayer && typeof iframe.ytPlayer.pauseVideo === 'function') {
-        iframe.ytPlayer.pauseVideo();
-      } else if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage(
-          JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
-          '*'
-        );
+      const wrapper = card.querySelector('.yt-clip-wrapper');
+      if (wrapper && typeof window.teardownYtClip === 'function') {
+        window.teardownYtClip(wrapper);
       }
     }
 
     function revealCard(card, staggerIndex, forceReplay) {
       if (card.hidden || forceReplay) {
         card.hidden = false;
-
-        const iframe = card.querySelector('iframe.yt-clip-frame');
-        if (iframe && window.YT && window.YT.Player && typeof window.initYtClipPlayer === 'function') {
-          window.initYtClipPlayer(iframe);
-        }
 
         if (prefersReducedMotion.matches) {
           card.style.animation = 'none';

@@ -22,6 +22,56 @@
   display: block;
 }
 
+/* Click-to-Play Thumbnail Facade */
+.yt-facade-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: #000;
+  cursor: pointer;
+  overflow: hidden;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover .yt-facade-play svg path:first-child,
+  &:focus-visible .yt-facade-play svg path:first-child {
+    fill: #cc0000;
+  }
+
+  &:hover .yt-facade-thumb {
+    transform: scale(1.03);
+    opacity: 0.92;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: -2px;
+  }
+}
+
+.yt-facade-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.yt-facade-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+
 /* Clip End Replay Overlay */
 .yt-replay-overlay {
   position: absolute;

@@ -1,19 +1,23 @@
-{% assign id = include.id | default: "q6EoRBvdVPQ" %}
+{% assign clip = site.data.yt_clips[include.clip] %}
+
+{% assign id = include.id | default: clip.id | default: "q6EoRBvdVPQ" %}
 {% assign ratio = include.aspect_ratio | default: "16 / 9" %}
-{% assign start_sec = include.start | default: 0 %}
-{% assign end_sec = include.end %}
+{% assign start_sec = include.start | default: clip.start | default: 0 %}
+{% assign end_sec = include.end | default: clip.end %}
+{% assign iframe_title = include.title | default: clip.title | default: "YouTube video player" %}
 {% assign uid = id | append: "-" | append: start_sec | append: "-" | append: end_sec %}
 {% assign yt_host = "https://" | append: "www." | append: "youtube.com" %}
 
 {% capture iframe_style %}aspect-ratio: {{ ratio }};{% if include.width %} max-width: {{ include.width }}px; width: 100%; height: auto;{% elsif include.height %} max-height: {{ include.height }}px; height: 100%; width: auto;{% endif %}{% endcapture %}
 
-<div class="yt-clip-wrapper" style="{{ iframe_style }}">
+<div class="yt-clip-wrapper">
   <iframe
     id="yt-clip-{{ uid }}"
     class="yt-clip-frame"
     src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
     style="{{ iframe_style }}"
-    title="{{ include.title | default: 'YouTube video player' }}"
+    title="{{ iframe_title }}"
+    loading="lazy"
     data-start="{{ start_sec }}"
     {% if end_sec %}data-end="{{ end_sec }}"{% endif %}
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -131,6 +135,8 @@
           }
         }
       });
+
+      iframe.ytPlayer = player;
 
       window.addEventListener('blur', function() {
         setTimeout(function() {

@@ -25,3 +25,20 @@ $hr-border-color: #eff0f1;
 $icon-size: 75px;
 $icon-size-mobile: 50px;
 
+$theme-palette: (
+  "teal": #048c8c,
+  "purple": #7c0896,
+  "cobalt": #1b59b5,
+  "crimson": #b81d5b,
+  "amber": #b35900,
+  "emerald": #167a44,
+  "indigo": #4338ca
+);
+
+/* Generates --color-teal, --color-purple, etc. in :root */
+:root {
+  @each $name, $hex in $theme-palette {
+    --color-#{$name}: #{$hex};
+  }
+}
+

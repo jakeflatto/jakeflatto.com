@@ -1,7 +1,7 @@
 ---
 layout: default
-title: Podcasts
+title: Comedy Podcasts
 image: podcasts-cover
 ---
-It's the podcasts page! Content coming soon.
-{% include footage-not-found.html %}
+## My Favorite Comedy Podcasts
+{% include collection-grid.html collection="interests" subpath="comedy/podcasts" %}

@@ -19,12 +19,12 @@
   <iframe
     id="yt-clip-{{ uid }}"
     class="yt-clip-frame"
-    src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
+    data-src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
     style="{{ iframe_style }}"
     title="{{ iframe_title }}"
     data-start="{{ start_sec }}"
     {% if end_sec %}data-end="{{ end_sec }}"{% endif %}
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; compute-pressure"
     referrerpolicy="strict-origin-when-cross-origin"
     allowfullscreen>
   </iframe>
@@ -41,7 +41,7 @@
   {% endif %}
 
   <div class="yt-unavailable-overlay" hidden>
-    <p class="yt-unavailable-text">Embedding is disabled for this video by the uploader.</p>
+    <p class="yt-unavailable-text">Embedding is disabled for this video.</p>
     <a href="{{ watch_url }}" target="_blank" rel="noopener noreferrer" class="yt-watch-btn">
       <span>Watch on YouTube</span>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -53,12 +53,7 @@
 
 <script>
   (function() {
-    window.initYtClipPlayer = function(iframe) {
-      if (!iframe || iframe.dataset.ytInitialized) return;
-      if (iframe.closest('[hidden]')) return;
-
-      iframe.dataset.ytInitialized = 'true';
-
+    function attachYtPlayer(iframe) {
       const wrapper = iframe.closest('.yt-clip-wrapper');
       const overlay = wrapper ? wrapper.querySelector('.yt-replay-overlay') : null;
       const replayBtn = wrapper ? wrapper.querySelector('.yt-replay-badge') : null;
@@ -190,6 +185,24 @@
           });
         }
       }
+    }
+
+    window.initYtClipPlayer = function(iframe) {
+      if (!iframe || iframe.dataset.ytInitialized) return;
+      if (iframe.closest('[hidden]')) return;
+
+      iframe.dataset.ytInitialized = 'true';
+
+      if (!iframe.getAttribute('src') && iframe.dataset.src) {
+        iframe.addEventListener('load', function onIframeLoad() {
+          iframe.removeEventListener('load', onIframeLoad);
+          attachYtPlayer(iframe);
+        });
+        iframe.src = iframe.dataset.src;
+        return;
+      }
+
+      attachYtPlayer(iframe);
     };
 
     function bindVisibleIframes() {

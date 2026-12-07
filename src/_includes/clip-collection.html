@@ -6,7 +6,6 @@
 {% assign page_size = include.page_size | default: 10 %}
 
 {% if clips_source and total_clips > 0 %}
-  {%- comment -%} Collect unique non-empty categories in dataset order {%- endcomment -%}
   {% assign raw_categories = "" %}
   {% for entry in clips_source %}
     {% assign clip = entry[1] %}
@@ -20,209 +19,33 @@
   {% assign categories = raw_categories | remove_first: "||" | split: "||||" %}
 
 <div class="clip-collection" id="clip-collection-{{ collection_uid }}" data-page-size="{{ page_size }}">
-  <div class="clip-controls">
-    <div class="clip-search-row">
-      <label for="clip-search-input-{{ collection_uid }}" class="visually-hidden">Search clips</label>
-      <input
-        type="search"
-        id="clip-search-input-{{ collection_uid }}"
-        class="clip-search-input"
-        placeholder="{{ include.placeholder | default: 'Search clips by title or description...' }}"
-        autocomplete="off"
-      />
-    </div>
-
-    {% if categories.size > 0 and categories[0] != "" %}
-    <div class="clip-filter-row">
-      <span class="clip-filter-label" id="clip-filter-label-{{ collection_uid }}">Category:</span>
-      <div class="clip-filter-pills" role="group" aria-labelledby="clip-filter-label-{{ collection_uid }}">
-        <button type="button" class="clip-filter-pill is-active" data-category="all" aria-pressed="true">
-          All
-        </button>
-        {% for cat in categories %}
-          {% assign clean_cat = cat | remove: "||" | strip %}
-          {% if clean_cat != "" %}
-            {% assign color_idx = forloop.index0 | modulo: 7 %}
-            {% assign clean_cat_lower = clean_cat | downcase %}
-            {% assign cat_description = "" %}
-            {% assign cat_display_label = clean_cat %}
-
-            {%- comment -%} Look up category description in clip_categories data file {%- endcomment -%}
-            {% if categories_data %}
-              {% for meta_entry in categories_data %}
-                {% assign meta_key = meta_entry[0] | downcase %}
-                {% assign meta = meta_entry[1] %}
-                {% assign meta_label_lower = meta.label | default: "" | downcase %}
-                {% assign show_matches = true %}
-                {% if show_filter and meta.show != show_filter %}
-                  {% assign show_matches = false %}
-                {% endif %}
-
-                {% if show_matches %}
-                  {% if meta_label_lower == clean_cat_lower or meta_key == clean_cat_lower %}
-                    {% assign cat_description = meta.description | default: "" %}
-                    {% if meta.label and meta.label != "" %}
-                      {% assign cat_display_label = meta.label %}
-                    {% endif %}
-                    {% break %}
-                  {% endif %}
-                {% endif %}
-              {% endfor %}
-            {% endif %}
-
-            <button
-              type="button"
-              class="clip-filter-pill{% if cat_description != '' %} has-tooltip{% endif %}"
-              data-category="{{ clean_cat_lower | escape }}"
-              data-color-index="{{ color_idx }}"
-              {% if cat_description != "" %}
-                data-tooltip="{{ cat_description | escape }}"
-                aria-description="{{ cat_description | escape }}"
-              {% endif %}
-              aria-pressed="false"
-            >
-              {{ cat_display_label }}
-            </button>
-          {% endif %}
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    <div class="clip-search-count" aria-live="polite" hidden>
-      <span>
-        Showing <span class="clip-visible-count">{{ total_clips }}</span> of <span class="clip-total-count">{{ total_clips }}</span> clips
-      </span>
-      <button type="button" class="clip-clear-btn">Clear filters</button>
-    </div>
-  </div>
+  {% include clip_collection/controls.html
+    collection_uid=collection_uid
+    placeholder=include.placeholder
+    categories=categories
+    categories_data=categories_data
+    show_filter=show_filter
+    total_clips=total_clips
+  %}
 
   <div class="clip-list">
     {% for entry in clips_source %}
-      {% assign clip_key = entry[0] %}
-      {% assign clip = entry[1] %}
-
-      {% assign key_words = clip_key | split: "_" %}
-      {% assign fallback_title = "" %}
-      {% for word in key_words %}
-        {% assign cap_word = word | capitalize %}
-        {% assign fallback_title = fallback_title | append: " " | append: cap_word %}
-      {% endfor %}
-      {% assign display_title = clip.title | default: fallback_title | strip %}
-
-      {%- comment -%} Match category index & tooltip metadata {%- endcomment -%}
-      {% assign card_color_idx = 0 %}
-      {% assign card_cat_desc = "" %}
-      {% assign card_cat_label = clip.category %}
-      {% if clip.category and clip.category != "" %}
-        {% assign clip_cat_lower = clip.category | downcase %}
-        {% for cat in categories %}
-          {% assign clean_cat = cat | remove: "||" | strip %}
-          {% if clean_cat == clip.category %}
-            {% assign card_color_idx = forloop.index0 | modulo: 7 %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
-
-        {% if categories_data %}
-          {% for meta_entry in categories_data %}
-            {% assign meta_key = meta_entry[0] | downcase %}
-            {% assign meta = meta_entry[1] %}
-            {% assign meta_label_lower = meta.label | default: "" | downcase %}
-            {% assign show_matches = true %}
-            {% if show_filter and meta.show != show_filter %}
-              {% assign show_matches = false %}
-            {% endif %}
-
-            {% if show_matches %}
-              {% if meta_label_lower == clip_cat_lower or meta_key == clip_cat_lower %}
-                {% assign card_cat_desc = meta.description | default: "" %}
-                {% if meta.label and meta.label != "" %}
-                  {% assign card_cat_label = meta.label %}
-                {% endif %}
-                {% break %}
-              {% endif %}
-            {% endif %}
-          {% endfor %}
-        {% endif %}
+      {% assign entry_key = entry[0] %}
+      {% assign entry_clip = entry[1] %}
+      {% assign is_initially_hidden = false %}
+      {% if forloop.index > page_size %}
+        {% assign is_initially_hidden = true %}
       {% endif %}
 
-      {%- comment -%} Format start timestamp as HH:MM:SS (or MM:SS if HH is 00) {%- endcomment -%}
-      {% assign s_num = clip.start | default: 0 | plus: 0 %}
-      {% assign s_hours = s_num | divided_by: 3600 %}
-      {% assign s_rem = s_num | modulo: 3600 %}
-      {% assign s_mins = s_rem | divided_by: 60 %}
-      {% assign s_secs = s_rem | modulo: 60 %}
-      {% capture start_formatted -%}
-        {%- if s_hours > 0 %}{% if s_hours < 10 %}0{% endif %}{{ s_hours }}:{% endif -%}
-        {%- if s_mins < 10 %}0{% endif %}{{ s_mins }}:
-        {%- if s_secs < 10 %}0{% endif %}{{ s_secs }}
-      {%- endcapture %}
-
-      {%- comment -%} Format end timestamp as HH:MM:SS (or MM:SS if HH is 00) when present {%- endcomment -%}
-      {% assign has_end = false %}
-      {% if clip.end != nil and clip.end != "" %}
-        {% assign has_end = true %}
-        {% assign e_num = clip.end | plus: 0 %}
-        {% assign e_hours = e_num | divided_by: 3600 %}
-        {% assign e_rem = e_num | modulo: 3600 %}
-        {% assign e_mins = e_rem | divided_by: 60 %}
-        {% assign e_secs = e_rem | modulo: 60 %}
-        {% capture end_formatted -%}
-          {%- if e_hours > 0 %}{% if e_hours < 10 %}0{% endif %}{{ e_hours }}:{% endif -%}
-          {%- if e_mins < 10 %}0{% endif %}{{ e_mins }}:
-          {%- if e_secs < 10 %}0{% endif %}{{ e_secs }}
-        {%- endcapture %}
-      {% endif %}
-
-      <article
-        class="clip-card"
-        data-title="{{ display_title | downcase | escape }}"
-        data-description="{{ clip.description | default: '' | downcase | escape }}"
-        data-category="{{ clip.category | default: '' | downcase | escape }}"
-        {% if forloop.index > page_size %}hidden{% endif %}
-      >
-        <div class="clip-card-header">
-          <h3 class="clip-card-title">{{ display_title }}</h3>
-          {% if clip.category and clip.category != "" %}
-            <span
-              class="clip-card-category{% if card_cat_desc != '' %} has-tooltip{% endif %}"
-              data-color-index="{{ card_color_idx }}"
-              {% if card_cat_desc != "" %}
-                tabindex="0"
-                data-tooltip="{{ card_cat_desc | escape }}"
-                aria-label="{{ card_cat_label | escape }}: {{ card_cat_desc | escape }}"
-              {% endif %}
-            >
-              {{ card_cat_label }}
-            </span>
-          {% endif %}
-        </div>
-
-        {% if clip.description and clip.description != "" %}
-          <p class="clip-card-description">{{ clip.description }}</p>
-        {% endif %}
-
-        <div class="clip-card-media">
-          {% include yt-iframe.html
-            id=clip.id
-            start=clip.start
-            end=clip.end
-            title=display_title
-            width=include.width
-          %}
-
-          {% if has_end or s_num > 0 %}
-            <div class="clip-card-timestamps">
-              {% if has_end %}
-                Clip: {{ start_formatted }} – {{ end_formatted }}
-              {% else %}
-                Clip starts at {{ start_formatted }}
-              {% endif %}
-            </div>
-          {% endif %}
-        </div>
-      </article>
+      {% include clip_collection/card.html
+        clip_key=entry_key
+        clip=entry_clip
+        categories=categories
+        categories_data=categories_data
+        show_filter=show_filter
+        width=include.width
+        hidden=is_initially_hidden
+      %}
     {% endfor %}
   </div>
 
@@ -230,167 +53,5 @@
   <p class="clip-empty-state" hidden>No matching clips found.</p>
 </div>
 
-<script>
-  (function() {
-    const container = document.getElementById('clip-collection-{{ collection_uid }}');
-    if (!container) return;
-
-    const pageSize = parseInt(container.dataset.pageSize, 10) || 10;
-    const searchInput = container.querySelector('.clip-search-input');
-    const filterButtons = Array.from(container.querySelectorAll('.clip-filter-pill'));
-    const clearBtn = container.querySelector('.clip-clear-btn');
-    const cards = Array.from(container.querySelectorAll('.clip-card'));
-    const countBarEl = container.querySelector('.clip-search-count');
-    const visibleCountEl = container.querySelector('.clip-visible-count');
-    const emptyStateEl = container.querySelector('.clip-empty-state');
-    const sentinelEl = container.querySelector('.clip-scroll-sentinel');
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let activeCategory = 'all';
-    let renderedCount = Math.min(pageSize, cards.length);
-
-    function isFiltered() {
-      const query = searchInput ? searchInput.value.trim() : '';
-      return query.length > 0 || activeCategory !== 'all';
-    }
-
-    function pauseHiddenCard(card) {
-      const wrapper = card.querySelector('.yt-clip-wrapper');
-      if (wrapper && typeof window.teardownYtClip === 'function') {
-        window.teardownYtClip(wrapper);
-      }
-    }
-
-    function revealCard(card, staggerIndex, forceReplay) {
-      if (card.hidden || forceReplay) {
-        card.hidden = false;
-
-        if (prefersReducedMotion.matches) {
-          card.style.animation = 'none';
-          card.style.opacity = '1';
-          return;
-        }
-
-        const delay = Math.min(staggerIndex * 0.12, 1.5);
-        card.style.animation = 'none';
-        card.style.opacity = '0';
-        void card.offsetWidth;
-        card.style.opacity = '';
-        card.style.animation = 'cascadeReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) ' + delay + 's forwards';
-      }
-    }
-
-    function updateSentinelVisibility() {
-      if (!sentinelEl) return;
-      sentinelEl.hidden = isFiltered() || renderedCount >= cards.length;
-    }
-
-    function loadNextBatch() {
-      if (isFiltered() || renderedCount >= cards.length) return;
-
-      const nextLimit = Math.min(renderedCount + pageSize, cards.length);
-      let batchIndex = 0;
-
-      for (let i = renderedCount; i < nextLimit; i++) {
-        revealCard(cards[i], batchIndex++);
-      }
-
-      renderedCount = nextLimit;
-      updateSentinelVisibility();
-    }
-
-    function applyFilters() {
-      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-      const filtered = isFiltered();
-      let visibleCount = 0;
-
-      cards.forEach(function(card, index) {
-        const title = card.dataset.title || '';
-        const description = card.dataset.description || '';
-        const category = card.dataset.category || '';
-
-        const matchesSearch = !query || title.includes(query) || description.includes(query);
-        const matchesCategory = activeCategory === 'all' || category === activeCategory;
-
-        const shouldShow = filtered
-          ? (matchesSearch && matchesCategory)
-          : (index < renderedCount);
-
-        if (!shouldShow && !card.hidden) {
-          pauseHiddenCard(card);
-          card.hidden = true;
-        } else if (shouldShow) {
-          revealCard(card, visibleCount, true);
-          visibleCount++;
-        }
-      });
-
-      if (countBarEl) {
-        countBarEl.hidden = !filtered;
-      }
-
-      if (visibleCountEl) {
-        visibleCountEl.textContent = visibleCount;
-      }
-
-      if (emptyStateEl) {
-        emptyStateEl.hidden = visibleCount > 0;
-      }
-
-      updateSentinelVisibility();
-    }
-
-    function clearAllFilters() {
-      if (searchInput) {
-        searchInput.value = '';
-      }
-
-      activeCategory = 'all';
-      filterButtons.forEach(function(b) {
-        const isAll = (b.dataset.category || 'all') === 'all';
-        b.classList.toggle('is-active', isAll);
-        b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
-      });
-
-      applyFilters();
-    }
-
-    if (sentinelEl && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        function(entries) {
-          if (entries.some(function(entry) { return entry.isIntersecting; })) {
-            loadNextBatch();
-          }
-        },
-        { rootMargin: '0px 0px 300px 0px' }
-      );
-      observer.observe(sentinelEl);
-    }
-
-    updateSentinelVisibility();
-
-    if (searchInput) {
-      searchInput.addEventListener('input', applyFilters);
-    }
-
-    if (clearBtn) {
-      clearBtn.addEventListener('click', clearAllFilters);
-    }
-
-    filterButtons.forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        const selected = btn.dataset.category || 'all';
-        activeCategory = (activeCategory === selected && selected !== 'all') ? 'all' : selected;
-
-        filterButtons.forEach(function(b) {
-          const isMatch = (b.dataset.category || 'all') === activeCategory;
-          b.classList.toggle('is-active', isMatch);
-          b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-        });
-
-        applyFilters();
-      });
-    });
-  })();
-</script>
+<script src="{{ '/assets/js/clip-collection.js' | relative_url }}" defer></script>
 {% endif %}

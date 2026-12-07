@@ -1,0 +1,18 @@
+{%- if include.clip -%}
+  {%- assign lookup_clip = site.data.yt_clips[include.clip] -%}
+{%- else -%}
+  {%- assign lookup_clip = nil -%}
+{%- endif -%}
+
+{%- assign id = include.id | default: lookup_clip.id | default: "q6EoRBvdVPQ" -%}
+{%- assign ratio = include.aspect_ratio | default: "16 / 9" -%}
+{%- assign start_sec = include.start | default: lookup_clip.start | default: 0 | plus: 0 -%}
+{%- assign end_sec = include.end | default: lookup_clip.end -%}
+{%- assign iframe_title = include.title | default: lookup_clip.title | default: "YouTube video player" -%}
+{%- assign uid = id | append: "-" | append: start_sec | append: "-" | append: end_sec -%}
+{%- assign yt_host = "https://" | append: "www." | append: "youtube.com" -%}
+{%- assign thumb_host = "https://" | append: "i." | append: "ytimg.com" -%}
+
+{%- capture embed_url -%}{{ yt_host }}/embed/{{ id }}?enablejsapi=1&autoplay=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}{%- endcapture -%}
+{%- capture watch_url -%}{{ yt_host }}/watch?v={{ id }}{% if start_sec > 0 %}&t={{ start_sec }}s{% endif %}{%- endcapture -%}
+{%- capture iframe_style -%}aspect-ratio: {{ ratio }};{% if include.width %} max-width: {{ include.width }}px; width: 100%; height: auto;{% elsif include.height %} max-height: {{ include.height }}px; height: 100%; width: auto;{% endif %}{%- endcapture -%}

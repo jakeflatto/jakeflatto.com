@@ -1,0 +1,75 @@
+<div class="clip-controls">
+  <div class="clip-search-row">
+    <label for="clip-search-input-{{ include.collection_uid }}" class="visually-hidden">Search clips</label>
+    <input
+      type="search"
+      id="clip-search-input-{{ include.collection_uid }}"
+      class="clip-search-input"
+      placeholder="{{ include.placeholder | default: 'Search clips by title or description...' }}"
+      autocomplete="off"
+    />
+  </div>
+
+  {% if include.categories.size > 0 and include.categories[0] != "" %}
+  <div class="clip-filter-row">
+    <span class="clip-filter-label" id="clip-filter-label-{{ include.collection_uid }}">Category:</span>
+    <div class="clip-filter-pills" role="group" aria-labelledby="clip-filter-label-{{ include.collection_uid }}">
+      <button type="button" class="clip-filter-pill is-active" data-category="all" aria-pressed="true">
+        All
+      </button>
+      {% for cat in include.categories %}
+        {% assign clean_cat = cat | remove: "||" | strip %}
+        {% if clean_cat != "" %}
+          {% assign color_idx = forloop.index0 | modulo: 7 %}
+          {% assign clean_cat_lower = clean_cat | downcase %}
+          {% assign cat_description = "" %}
+          {% assign cat_display_label = clean_cat %}
+
+          {% if include.categories_data %}
+            {% for meta_entry in include.categories_data %}
+              {% assign meta_key = meta_entry[0] | downcase %}
+              {% assign meta = meta_entry[1] %}
+              {% assign meta_label_lower = meta.label | default: "" | downcase %}
+              {% assign show_matches = true %}
+              {% if include.show_filter and meta.show != include.show_filter %}
+                {% assign show_matches = false %}
+              {% endif %}
+
+              {% if show_matches %}
+                {% if meta_label_lower == clean_cat_lower or meta_key == clean_cat_lower %}
+                  {% assign cat_description = meta.description | default: "" %}
+                  {% if meta.label and meta.label != "" %}
+                    {% assign cat_display_label = meta.label %}
+                  {% endif %}
+                  {% break %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+
+          <button
+            type="button"
+            class="clip-filter-pill{% if cat_description != '' %} has-tooltip{% endif %}"
+            data-category="{{ clean_cat_lower | escape }}"
+            data-color-index="{{ color_idx }}"
+            {% if cat_description != "" %}
+              data-tooltip="{{ cat_description | escape }}"
+              aria-description="{{ cat_description | escape }}"
+            {% endif %}
+            aria-pressed="false"
+          >
+            {{ cat_display_label }}
+          </button>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="clip-search-count" aria-live="polite" hidden>
+    <span>
+      Showing <span class="clip-visible-count">{{ include.total_clips }}</span> of <span class="clip-total-count">{{ include.total_clips }}</span> clips
+    </span>
+    <button type="button" class="clip-clear-btn">Clear filters</button>
+  </div>
+</div>

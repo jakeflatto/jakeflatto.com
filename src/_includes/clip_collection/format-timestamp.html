@@ -1,0 +1,8 @@
+{%- assign total_sec = include.seconds | default: 0 | plus: 0 -%}
+{%- assign hours = total_sec | divided_by: 3600 -%}
+{%- assign rem = total_sec | modulo: 3600 -%}
+{%- assign mins = rem | divided_by: 60 -%}
+{%- assign secs = rem | modulo: 60 -%}
+{%- if hours > 0 -%}{%- if hours < 10 -%}0{%- endif -%}{{ hours }}:{%- endif -%}
+{%- if mins < 10 -%}0{%- endif -%}{{ mins }}:
+{%- if secs < 10 -%}0{%- endif -%}{{ secs }}

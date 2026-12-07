@@ -1,0 +1,103 @@
+{% assign current_clip = include.clip %}
+{% assign key_words = include.clip_key | split: "_" %}
+{% assign fallback_title = "" %}
+{% for word in key_words %}
+  {% assign cap_word = word | capitalize %}
+  {% assign fallback_title = fallback_title | append: " " | append: cap_word %}
+{% endfor %}
+{% assign display_title = current_clip.title | default: fallback_title | strip %}
+
+{% assign card_color_idx = 0 %}
+{% assign card_cat_desc = "" %}
+{% assign card_cat_label = current_clip.category %}
+
+{% if current_clip.category and current_clip.category != "" %}
+  {% assign clip_cat_lower = current_clip.category | downcase %}
+  {% for cat in include.categories %}
+    {% assign clean_cat = cat | remove: "||" | strip %}
+    {% if clean_cat == current_clip.category %}
+      {% assign card_color_idx = forloop.index0 | modulo: 7 %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+
+  {% if include.categories_data %}
+    {% for meta_entry in include.categories_data %}
+      {% assign meta_key = meta_entry[0] | downcase %}
+      {% assign meta = meta_entry[1] %}
+      {% assign meta_label_lower = meta.label | default: "" | downcase %}
+      {% assign show_matches = true %}
+      {% if include.show_filter and meta.show != include.show_filter %}
+        {% assign show_matches = false %}
+      {% endif %}
+
+      {% if show_matches %}
+        {% if meta_label_lower == clip_cat_lower or meta_key == clip_cat_lower %}
+          {% assign card_cat_desc = meta.description | default: "" %}
+          {% if meta.label and meta.label != "" %}
+            {% assign card_cat_label = meta.label %}
+          {% endif %}
+          {% break %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endif %}
+
+{% assign s_num = current_clip.start | default: 0 | plus: 0 %}
+{% capture start_formatted %}{% include clip_collection/format-timestamp.html seconds=s_num %}{% endcapture %}
+
+{% assign has_end = false %}
+{% if current_clip.end != nil and current_clip.end != "" %}
+  {% assign has_end = true %}
+  {% capture end_formatted %}{% include clip_collection/format-timestamp.html seconds=current_clip.end %}{% endcapture %}
+{% endif %}
+
+<article
+  class="clip-card"
+  data-title="{{ display_title | downcase | escape }}"
+  data-description="{{ current_clip.description | default: '' | downcase | escape }}"
+  data-category="{{ current_clip.category | default: '' | downcase | escape }}"
+  {% if include.hidden %}hidden{% endif %}
+>
+  <div class="clip-card-header">
+    <h3 class="clip-card-title">{{ display_title }}</h3>
+    {% if current_clip.category and current_clip.category != "" %}
+      <span
+        class="clip-card-category{% if card_cat_desc != '' %} has-tooltip{% endif %}"
+        data-color-index="{{ card_color_idx }}"
+        {% if card_cat_desc != "" %}
+          tabindex="0"
+          data-tooltip="{{ card_cat_desc | escape }}"
+          aria-label="{{ card_cat_label | escape }}: {{ card_cat_desc | escape }}"
+        {% endif %}
+      >
+        {{ card_cat_label }}
+      </span>
+    {% endif %}
+  </div>
+
+  {% if current_clip.description and current_clip.description != "" %}
+    <p class="clip-card-description">{{ current_clip.description }}</p>
+  {% endif %}
+
+  <div class="clip-card-media">
+    {% include yt-iframe.html
+      id=current_clip.id
+      start=current_clip.start
+      end=current_clip.end
+      title=display_title
+      width=include.width
+    %}
+
+    {% if has_end or s_num > 0 %}
+      <div class="clip-card-timestamps">
+        {% if has_end %}
+          Clip: {{ start_formatted }} – {{ end_formatted }}
+        {% else %}
+          Clip starts at {{ start_formatted }}
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>

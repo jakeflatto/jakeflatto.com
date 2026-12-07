@@ -7,18 +7,31 @@
 
 {% capture iframe_style %}aspect-ratio: {{ ratio }};{% if include.width %} max-width: {{ include.width }}px; width: 100%; height: auto;{% elsif include.height %} max-height: {{ include.height }}px; height: 100%; width: auto;{% endif %}{% endcapture %}
 
-<iframe
-  id="yt-clip-{{ uid }}"
-  class="yt-clip-frame"
-  src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
-  style="{{ iframe_style }}"
-  title="{{ include.title | default: 'YouTube video player' }}"
-  data-start="{{ start_sec }}"
-  {% if end_sec %}data-end="{{ end_sec }}"{% endif %}
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allowfullscreen>
-</iframe>
+<div class="yt-clip-wrapper" style="{{ iframe_style }}">
+  <iframe
+    id="yt-clip-{{ uid }}"
+    class="yt-clip-frame"
+    src="{{ yt_host }}/embed/{{ id }}?enablejsapi=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}"
+    style="{{ iframe_style }}"
+    title="{{ include.title | default: 'YouTube video player' }}"
+    data-start="{{ start_sec }}"
+    {% if end_sec %}data-end="{{ end_sec }}"{% endif %}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+
+  {% if end_sec %}
+  <div class="yt-replay-overlay" hidden>
+    <button type="button" class="yt-replay-badge" aria-label="Replay clip from start">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+        <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+      </svg>
+      <span>Replay clip</span>
+    </button>
+  </div>
+  {% endif %}
+</div>
 
 {% if end_sec %}
 <script>
@@ -26,6 +39,10 @@
     function initClipPlayer(iframe) {
       if (!iframe || iframe.dataset.ytInitialized) return;
       iframe.dataset.ytInitialized = 'true';
+
+      const wrapper = iframe.closest('.yt-clip-wrapper');
+      const overlay = wrapper ? wrapper.querySelector('.yt-replay-overlay') : null;
+      const replayBtn = wrapper ? wrapper.querySelector('.yt-replay-badge') : null;
 
       const startTime = parseFloat(iframe.dataset.start) || 0;
       const endTime = parseFloat(iframe.dataset.end);
@@ -36,17 +53,27 @@
       let manualScrubbed = false;
       let lastTime = null;
 
-      new YT.Player(iframe.id, {
+      function setOverlayVisible(visible) {
+        if (!overlay) return;
+        overlay.hidden = !visible;
+
+        if (visible && document.activeElement === iframe) {
+          iframe.blur();
+          window.focus();
+        }
+      }
+
+      const player = new YT.Player(iframe.id, {
         events: {
           onStateChange: function(event) {
             if (manualScrubbed) {
+              setOverlayVisible(false);
               clearInterval(checkInterval);
               return;
             }
 
             const currentTime = event.target.getCurrentTime();
 
-            // Only check for manual scrubbing once initial playback position is established
             if (
               lastTime !== null &&
               (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.PLAYING) &&
@@ -54,22 +81,24 @@
             ) {
               manualScrubbed = true;
               clipEnded = false;
+              setOverlayVisible(false);
               clearInterval(checkInterval);
               return;
             }
 
-            // Jump back to startTime immediately on BUFFERING or PLAYING after clip ended
             if (
               clipEnded &&
               (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.PLAYING)
             ) {
               clipEnded = false;
               lastTime = startTime;
+              setOverlayVisible(false);
               event.target.seekTo(startTime, true);
               return;
             }
 
             if (event.data === YT.PlayerState.PLAYING) {
+              setOverlayVisible(false);
               if (lastTime === null) {
                 lastTime = currentTime;
               }
@@ -81,6 +110,7 @@
                 if (lastTime !== null && Math.abs(now - lastTime) > 1.5) {
                   manualScrubbed = true;
                   clipEnded = false;
+                  setOverlayVisible(false);
                   clearInterval(checkInterval);
                   return;
                 }
@@ -92,6 +122,7 @@
                   clipEnded = true;
                   lastTime = endTime;
                   event.target.pauseVideo();
+                  setOverlayVisible(true);
                 }
               }, 200);
             } else {
@@ -100,6 +131,27 @@
           }
         }
       });
+
+      window.addEventListener('blur', function() {
+        setTimeout(function() {
+          if (document.activeElement === iframe && overlay && !overlay.hidden) {
+            manualScrubbed = true;
+            clipEnded = false;
+            clearInterval(checkInterval);
+            setOverlayVisible(false);
+          }
+        }, 0);
+      });
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', function() {
+          clipEnded = false;
+          lastTime = startTime;
+          setOverlayVisible(false);
+          player.seekTo(startTime, true);
+          player.playVideo();
+        });
+      }
     }
 
     if (!window.ytApiLoaded) {

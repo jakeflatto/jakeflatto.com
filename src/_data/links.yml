@@ -10,10 +10,6 @@ dd_ep_apple_music:
   url: "https://music.apple.com/us/album/where-were-going-single/1871601443"
   label: "Where We're Going... on Apple Music"
 
-history_of_the_entire_world:
-  url: "xuCn8ux2gbs" # YouTube iframe just requires the video ID
-  label: "history of the entire world, i guess"
-
 caleb_ig:
   url: "https://www.instagram.com/caleb.d.green"
   label: "Caleb Green on Instagram"

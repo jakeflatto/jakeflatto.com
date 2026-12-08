@@ -57,3 +57,10 @@ body {
   gap: 0.75rem;
   margin-block: 1.25rem;
 }
+
+.main-content .highlighter-rouge {
+  background-color: #048c8c40;
+  border-radius: 1rem;
+  border: 0.1rem solid $header-bg-color-secondary;
+  margin: .5rem;
+}

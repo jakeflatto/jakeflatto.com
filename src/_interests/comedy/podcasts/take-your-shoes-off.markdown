@@ -1,6 +1,9 @@
 ---
 layout: default
 title: Take Your Shoes Off
+image: take-your-shoes-off-cover
+age_restricted: true
+age: 18
+content_warning: "mature themes"
 ---
-It's the Take Your Shoes Off page! Content coming soon.
-{% include footage-not-found.html %}
+{% include clip-collection.html data=site.data.tyso_clips id="take-your-shoes-off-clips" %}

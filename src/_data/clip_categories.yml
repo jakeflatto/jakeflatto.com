@@ -47,3 +47,58 @@ bcs-prepped:
   show: "Business Casual"
   label: "Prepped"
   description: "The boys or their guests bring a prepared bit of some kind, perhaps a gift or a ruse."
+
+tyso-character:
+  show: "Take Your Shoes Off"
+  label: "Character"
+  description: "Rick or his guests show off one of their classic original characters."
+
+tyso-story:
+  show: "Take Your Shoes Off"
+  label: "Story"
+  description: "Rick or his guests tell a funny story about the crazy things they get up to in the biz (the show biz)."
+
+tyso-organic:
+  show: "Take Your Shoes Off"
+  label: "Organic"
+  description: "Sometimes Rick or his guests are just funny off the dome, without any planning or prep."
+
+tyso-prepped:
+  show: "Take Your Shoes Off"
+  label: "Prepped"
+  description: "Rick or his guests bring a prepared bit of some kind, perhaps a gift or a ruse."
+
+tyso-animation:
+  show: "Take Your Shoes Off"
+  label: "Animation"
+  description: "Rick utilizes his brilliant animators to create a unique moment."
+
+tyso-freestyle:
+  show: "Take Your Shoes Off"
+  label: "Freestyle"
+  description: "Rick or his guests show off their freestyle rapping skills."
+
+wg-character:
+  show: "Whiskey Ginger"
+  label: "Character"
+  description: "Santino or his guests show off one of their classic original characters."
+
+wg-story:
+  show: "Whiskey Ginger"
+  label: "Story"
+  description: "Santino or his guests tell a funny story about the crazy things they get up to in the biz (the show biz)."
+
+wg-organic:
+  show: "Whiskey Ginger"
+  label: "Organic"
+  description: "Sometimes Santino or his guests are just funny off the dome, without any planning or prep."
+
+wg-prepped:
+  show: "Whiskey Ginger"
+  label: "Prepped"
+  description: "Santino or his guests bring a prepared bit of some kind, perhaps a gift or a ruse."
+
+wg-freestyle:
+  show: "Whiskey Ginger"
+  label: "Freestyle"
+  description: "Santino or his guests show off their freestyle rapping skills."

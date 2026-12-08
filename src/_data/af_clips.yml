@@ -197,6 +197,7 @@ will_cant_handle_the_fan_art:
 dolores_creps_ffffff_the_old_soul:
   id: c41ke-i-B5U
   start: 4211
+  end: 4383
   title: "dolores creps ffffff the old soul"
   category: "character"
   description: "The names are a bit unclear, but Emily plays a dear old friend of Liam's character meeting Will's character in a lovely setting"
@@ -245,18 +246,21 @@ moat_begs_for_money_outside_711:
 will_gets_a_message_from_his_hero:
   id: 2_1zQQjsAVI
   start: 661
+  end: 720
   title: "will gets a message from his hero"
   category: "organic"
   description: "Will is left in disbelief after he and Liam receive a special gift"
 will_negotiates_a_contract_mid_pod:
   id: 2_1zQQjsAVI
   start: 1397
+  end: 1451
   title: "will negotiates a contract mid-pod"
   category: "organic"
   description: "Once again, Will innocently answers a call that could change his life forever, but in a different way"
 will_receives_some_bad_news_mid_pod:
   id: 2_1zQQjsAVI
   start: 569
+  end: 610
   title: "will receives some bad news mid-pod"
   category: "organic"
   description: "Will innocently answers a call that could change his life forever"
@@ -277,6 +281,7 @@ will_and_liams_nba_finals_rivalry:
 will_and_liams_nba_finals_rivalry_the_sequel:
   id: I5zUIXIrORo
   start: 1672
+  end: 1729
   title: "will and liam's nba finals rivalry: the sequel"
   category: "organic"
   description: "Oh these boys are just incorrigible when it comes to their NBA teams aren't they"
@@ -294,6 +299,13 @@ cranking_in_the_moonlight:
   title: "cranking in the moonlight"
   category: "organic"
   description: "Will and Liam share their favorite ritual to perform under a full moon"
+women_can_do_what_now:
+  id: b3c27M_DnKQ
+  start: 2287
+  end: 2306
+  title: "women can do what, now??"
+  category: "organic"
+  description: "Some confusion develops about a local judge Luke and Tom once encountered in the Big Apple (Chicago)"
 will_compares_comedy_and_jazz:
   id: b3c27M_DnKQ
   start: 2996
@@ -346,30 +358,35 @@ liam_teaches_willy_d_about_heat_part_ii:
 will_gives_an_eloquent_political_take:
   id: 46snkvD04dU
   start: 3261
+  end: 3297
   title: "will gives an eloquent political take"
   category: "organic"
   description: "Will has clearly been brushing up on his politics, and has a stunningly well-informed take on the current political landscape"
 liam_teaches_willy_d_about_heat_part_iii:
   id: 46snkvD04dU
   start: 3399
+  end: 3429
   title: "liam teaches willy d about heat: part III"
   category: "organic"
   description: "Liam continues to rue how much Willy D is missing out by not having seen the generation-defining film \"Heat\""
 liam_teaches_willy_d_about_heat_part_iv:
   id: 46snkvD04dU
   start: 3452
+  end: 3487
   title: "liam teaches willy d about heat: part IV"
   category: "organic"
   description: "Liam's cries grow more desparate: will Willy D please just sit down and watch the paragon of filmmaking \"Heat\"???"
 liam_teaches_willy_d_about_heat_part_v:
   id: 46snkvD04dU
   start: 3626
+  end: 3669
   title: "liam teaches willy d about heat: part V"
   category: "organic"
   description: "Liam shouts to the gods to reveal to Willy D the meaning of life through the Rosetta stone that is the greatest film of all time: \"Heat\""
 a_classic_lcbgj:
   id: o8x5IqsqKek
   start: 2794
+  end: 2863
   title: "a classic LCBGJ"
   category: "organic"
   description: "It's not the first time, and it probably won't be the last time that we get a special type of joke from Liam"
@@ -411,42 +428,49 @@ the_luka_trade_aka_wills_911:
 dads_are_always_such_cowboys_fans_part_ii:
   id: x3jbnes3kzk
   start: 1046
+  end: 1113
   title: "dads are always such cowboys fans: part II"
   category: "organic"
   description: "Will and Emily once again reflect on how well their dads would get along if they only ever met"
 the_windy_city_stroke:
   id: qgAdjG-XtqA
   start: 25
+  end: 51
   title: "the windy city stroke"
   category: "organic"
   description: "Liam demonstrates how much Will has changed since moving to the Windy City (New York)"
 liams_greatest_creation:
   id: qgAdjG-XtqA
   start: 118
+  end: 149
   title: "liam's greatest creation"
   category: "organic"
   description: "Liam shares a beautiful dedication to Will spawned from the emotions Will's absence from their apartment has stirred in Liam"
 living_with_jack_martin:
   id: qgAdjG-XtqA
   start: 391
+  end: 463
   title: "living with jack martin"
   category: "organic"
   description: "Will compares his experiences of living with two of his best friends, some positive, some not as positive"
 will_loves_football_injuries:
   id: B-cLiYXmoYA
   start: 2056
+  end: 2137
   title: "will LOVES football injuries"
   category: "organic"
   description: "The podcast finds itself in a bit of debt after the budget they had to allocate to censoring Will while talking about football injuries"
 liam_gets_too_excited_about_the_annunaki:
   id: 0LhhKHV9l3c
   start: 4230
+  end: 4291
   title: "liam gets too excited about the Annunaki"
   category: "organic"
   description: "Liam can't contain his excitement level when talking about his alien conspiracies and Will has to remind him he's on camera"
 will_pitches_the_almost_saturday_podcast:
   id: _Jl0TmYbibA
   start: 0
+  end: 49
   title: "will pitches the almost saturday podcast"
   category: "prepped"
   description: "Will opens the podcast by sharing a brilliant new idea for a second podcast"
@@ -459,7 +483,8 @@ are_you_sad_try_rewatching_band_of_brothers:
   description: "Willie Simon reflects on his time growing up in Hawaii, and how he confronts the dark demons of a different type of seasonal depression"
 a_pirate_walks_into_a_coffee_shop:
   id: _Jl0TmYbibA
-  start: 5792
+  start: 5797
+  end: 5884
   title: "a pirate walks into a coffee shop..."
   category: "character"
   description: "Willie Simon plays a pirate who's just trying to navigate the coffee shop line like he navigates troubled waters - bonus game: is Will playing up or playing down his autism?"
@@ -473,30 +498,28 @@ luke_learns_a_very_important_lesson:
 lukes_strangely_addicted_to_my_strange_addiction:
   id: jqupALP0Jho
   start: 3918
+  end: 3994
   title: "luke's strangely addicted to my strange addiction"
   category: "crunter"
   description: "Luke shows the boys why he loves participating in crimper of the week, and we get a glimpse into the rich tapestry of life's characters"
 okay_pause:
   id: fpFTjZNjADQ
   start: 1687
+  end: 1731
   title: "okay, pause..."
   category: "organic"
   description: "Every time I try to describe this one, I- pause..."
-women_can_do_what_now:
-  id: b3c27M_DnKQ
-  start: 2287
-  title: "women can do what, now??"
-  category: "organic"
-  description: "Some confusion develops about a local judge Luke and Tom once encountered in the Big Apple (Chicago)"
 alex_wolff_slums_it_for_the_boys:
   id: JUzKNJysjXE
   start: 4783
+  end: 4817
   title: "alex wolff slums it for the boys"
   category: "story"
   description: "The boys reminisce about their time on a film set with legendary actor Alex Wolff"
 will_and_liam_recreate_their_favorite_shakespeare:
   id: ggptJa6MTOY
   start: 970
+  end: 1037
   title: "will and liam recreate their favorite shakespeare"
   category: "organic"
   description: "Will and Liam show off their deep understanding of things they learned from the Bard's tales, and how it applies to their lives today"

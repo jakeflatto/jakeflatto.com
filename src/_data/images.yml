@@ -73,6 +73,20 @@ standup-cover:
   src: george_carlin.jpg
   alt: "George Carlin in action"
 
+# Podcasts
+almost-friday-cover:
+  src: almost_friday_podcast.jpg
+  alt: "The 'Almost Friday Podcast' logo"
+business-casual-cover:
+  src: business_casual_show.jpg
+  alt: "The 'Business Casual Podcast' logo"
+take-your-shoes-off-cover:
+  src: take_your_shoes_off_podcast.jpg
+  alt: "The 'Take Your Shoes Off Podcast' logo"
+whiskey-ginger-cover:
+  src: whiskey_ginger_podcast.jpg
+  alt: "The 'Whiskey Ginger Podcast' logo"
+
 # Film
 cinematography-cover:
   src: inglourious_basterds.jpg

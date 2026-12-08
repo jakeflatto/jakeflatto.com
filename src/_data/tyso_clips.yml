@@ -1,0 +1,49 @@
+ricks_tuesday_appointment:
+  id: ZCOmY7IqERY
+  start: 3499
+  end: 3656
+  title: "rick's tuesday appointment"
+  category: "animation"
+  description: "Rick forgets about his standing Tuesday appointment, but allows them to interrupt the pod anyway"
+the_machismo_incident:
+  id: ZCOmY7IqERY
+  start: 3964
+  end: 4050
+  title: "the machismo incident"
+  category: "animation"
+  description: "A misunderstanding between Rick and Santino leads to some vigorous exercise for the two of them"
+a_very_special_doritos_commercial:
+  id: ZCOmY7IqERY
+  start: 4048
+  end: 4128
+  title: "a very special doritos commercial"
+  category: "prepped"
+  description: "Rick and Santino are proud to present a very special Doritos commercial they once produced and starred in"
+reacting_to_the_will_sasso_beef:
+  id: rdTYl9GWpL4
+  start: 2895
+  end: 3050
+  title: "reacting to the will sasso beef"
+  category: "prepped"
+  description: "Rick and his esteemed guest, Arnold Schwarzenegger, break down the beef between Rick and noted comedian Will Sasso"
+what_jamie_lee_curtis_taught_us_about_evolution:
+  id: rdTYl9GWpL4
+  start: 5137
+  end: 5206
+  title: "what jamie lee curtis taught us about evolution"
+  category: "animation"
+  description: "Rick and his esteemed guest, Arnold Schwarzenegger, share a great life lesson, including a live demonstration"
+the_real_n_word:
+  id: A3mHjf6lt-w
+  start: 2033
+  end: 2063
+  title: "the real N word"
+  category: "freestyle"
+  description: "There's some confusion between Rick and Lamorne about words that start with N and their contexts"
+yeah_okay:
+  id: Pe-g2CChq14
+  start: 4123
+  end: 4149
+  title: "yeah? okay..."
+  category: "organic"
+  description: "Yeah? Okay..."

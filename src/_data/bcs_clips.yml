@@ -1,55 +1,63 @@
-jeremys_favorite_flag:
-  id: UVYcgnwJpqE
-  start: 995
-  end: 1070
-  title: "jeremy's favorite flag"
-  category: "organic"
-  description: "cory does a classic gag at jeremy's expense, the scamp he is"
-a_cake_for_demi:
+a_cake_for_cory:
   id: JU5oPTZNbUE
   start: 897
   end: 1068
-  title: "a cake for demi"
+  title: "a cake for cory"
   category: "prepped"
+  description: "Jeremy presents Cory with a lovely, special, totally unique, one-of-a-kind birthday cake"
 whos_sitting_in_for_andrew:
   id: F3DKKhjHAD8
   start: 1806
   end: 1920
   title: "who's sitting in for Andrew?"
   category: "prepped"
+  description: "The boys are surprised to learn who (or perhaps, what???) is sitting in for Andrew today"
 how_sharp_is_josh_sharp:
   id: F3DKKhjHAD8
   start: 1998
   end: 2155
   title: "how sharp is josh sharp"
   category: "prepped"
+  description: "Hunter desperately needs to know the answer to the most important question ever asked on the pod"
 corys_advice_calls:
   id: F3DKKhjHAD8
   start: 2898
   end: 3743
   title: "cory's advice calls"
   category: "character"
-der_bibble:
-  id: 2nmRJhYP38M
-  start: 1529
-  end: 1624
-  title: "der bibble"
-  category: "organic"
-reaching_the_ghost_hotline:
-  id: Tz_uMBCJp-I
-  start: 2139
-  end: 3317
-  title: "reaching the ghost hotline"
-  category: "prepped"
+  description: "Cory gets the boys to provide valuable advice for a litany of different problems presented by his Instagram followers"
 i_think_im_gonna:
   id: F3DKKhjHAD8
   start: 3499
   end: 3531
   title: "I think I'm gonna..."
   category: "character"
+  description: "One of Cory's advice seekers sticks out to me among the rest, and I'm just so compelled by his story"
+reaching_the_ghost_hotline:
+  id: Tz_uMBCJp-I
+  start: 2139
+  end: 3317
+  title: "reaching the ghost hotline"
+  category: "prepped"
+  description: "Hunter shows off some astounding technology he's stumbled upon that allows the boys to speak to a few random spirits"
+der_bibble:
+  id: 2nmRJhYP38M
+  start: 1529
+  end: 1624
+  title: "der bibble"
+  category: "organic"
+  description: "The boys experience what they describe as group psychosis as they get caught up in a whirlwind of religious euphoria"
 jeremy_elder_going_jeremy_strong:
   id: 7vZ38lEjXpA
   start: 728
   end: 778
   title: "jeremy elder going jeremy strong"
   category: "organic"
+  description: "The boys academically discuss contributions from one of the greatest Hollywood actors of the 21st century"
+jeremys_favorite_flag:
+  id: UVYcgnwJpqE
+  start: 995
+  end: 1070
+  title: "jeremy's favorite flag"
+  category: "organic"
+  description: "Cory performs a classic gag at Jeremy's expense, being the lovable scamp that he is"

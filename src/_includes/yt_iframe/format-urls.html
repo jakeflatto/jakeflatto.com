@@ -13,6 +13,6 @@
 {%- assign yt_host = "https://" | append: "www." | append: "youtube.com" -%}
 {%- assign thumb_host = "https://" | append: "i." | append: "ytimg.com" -%}
 
-{%- capture embed_url -%}{{ yt_host }}/embed/{{ id }}?enablejsapi=1&autoplay=1&rel=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}{%- endcapture -%}
+{%- capture embed_url -%}{{ yt_host }}/embed/{{ id }}?enablejsapi=1&autoplay=1&rel=0&fs=0{% if start_sec > 0 %}&start={{ start_sec }}{% endif %}{%- endcapture -%}
 {%- capture watch_url -%}{{ yt_host }}/watch?v={{ id }}{% if start_sec > 0 %}&t={{ start_sec }}s{% endif %}{%- endcapture -%}
 {%- capture iframe_style -%}aspect-ratio: {{ ratio }};{% if include.width %} max-width: {{ include.width }}px; width: 100%; height: auto;{% elsif include.height %} max-height: {{ include.height }}px; height: 100%; width: auto;{% endif %}{%- endcapture -%}

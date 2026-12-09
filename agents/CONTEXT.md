@@ -2,7 +2,7 @@
 
 ## 1. Project Overview & Purpose
 - **Site:** `jakeflatto.com` (personal portfolio, software engineering resume/projects, travel history, and personal interests site).
-- **Architecture:** Static site generated with **Jekyll** using the **Cayman** remote theme, modular SCSS partials, data-driven Liquid components, and zero-dependency client-side JavaScript in `/assets/js/`.
+- **Architecture:** Static site generated with **Jekyll** using the **Cayman** remote theme, modular SCSS partials, data-driven Liquid components, and zero-dependency client-side JavaScript in `/assets/js/`. Standard pages default to dark theme, with a persistent light-theme option; the separate homepage layout remains unchanged.
 - **Deployment:** Source lives in `/src` and builds/deploys via **GitHub Actions** to **GitHub Pages**.
 
 ---
@@ -68,12 +68,16 @@
   - **Axis Bounds (`compute-axis.html`):** Fits dataset min/max years (`end_at_now` optional), snaps span to multiples of 3 years (min 3), and adds `+1` year to `max_year` when sub-year precision is present.
   - **Chronological Sorting & Lanes (`sort-entries.html`, `assign-lanes.html`):** Flat sortable strings (`YYYY-MM-DD-III|orig_idx`) preserve YAML order on ties; points stack vertically (`--stack-step: 28px`) and ranges use prime-stepped lane hashing (`(range_seq * 5 + 2) mod 7`) with empty-slot compaction. Kept in Liquid so initial track height computes at build time without layout shift.
 - **24×24 Single-Path Icon System & 3-Tier Image Resolution:** All icons normalize to `viewBox="0 0 24 24"` using `fill="currentColor"` without `fill-rule="evenodd"`. Front matter images resolve sequentially via `src/_data/images.yml`, `/assets/images/<filename>`, or full URLs/paths.
+- **Persistent Dark Theme (`src/_layouts/default.html`, `src/_includes/site-header.html`, `src/assets/js/theme-toggle.js`, `src/_sass/_dark-theme.scss`):** Standard pages start with `data-theme="dark"`; an early head script honors a saved `site-theme=light` preference before styles render. The header toggle updates its accessible label/pressed state and persists either selection in `localStorage`. The homepage uses a separate layout, has no toggle, and is not affected by the theme stylesheet.
+  - `_dark-theme.scss` is imported last so its overrides take precedence. It supplies dark surfaces and readable text, teal/purple accents for quote and code blocks, teal timeline card tops, colored hover states for in-content social/technology icons, and lighter per-category variants for clip pills and badges.
+  - Keep clip category color indices (`data-color-index`) distinct in dark mode; generic pill/badge rules can override the seven-color category mapping if they are more specific.
 
 ---
 
 ## 4. Strict Constraints & Preferences
 - **Palette & Styling:** Primary teal `#048c8c` (`$header-bg-color`), secondary purple `#7c0896` (`$header-bg-color-secondary`), plus the 5 jewel-toned accents in `:root`. Maintain `prefers-reduced-motion` support on all animations.
-- **Sass Compatibility (`libsass`):** Jekyll's built-in Sass compiler does not parse CSS Color Level 5 `color-mix(in srgb, ...)` natively; always wrap `color-mix(...)` calls in `unquote("...")` and avoid `width: max-content` inside pseudo-elements. Prefix heading overrides inside `.main-content` (e.g., `.main-content .clip-card-title`) to beat Cayman theme heading margins.
+- **Dark Theme:** Keep dark as the default for standard pages while honoring an explicit saved light preference. Preserve the homepage's separate behavior. Keep the header theme toggle beside the hamburger on mobile, and use the secondary purple hover color for the footer attribution links.
+- **Sass Compatibility (`libsass`):** When Sass interpolation is used in `color-mix(in srgb, ...)` expressions, wrap the expression in `unquote("...")`; raw CSS `color-mix` declarations are also used. Avoid `width: max-content` inside pseudo-elements. Prefix heading overrides inside `.main-content` (e.g., `.main-content .clip-card-title`) to beat Cayman theme heading margins.
 - **Generic Naming:** Do not use domain-specific class names on reusable components (use `.timeline`, `.clip-collection`, `.yt-clip-wrapper`, etc.).
 - **SCSS & Output Preferences:**
   - When updating SCSS or HTML files, provide the **full updated file** (or split HTML and `<script>` cleanly if a single response would exceed output length limits).
@@ -89,6 +93,7 @@
   - Modular `clip-collection` component (`clip-collection.html`, `clip_collection/controls.html`, `clip_collection/card.html`, `clip_collection/format-timestamp.html`, `assets/js/clip-collection.js`) with live search, 7-color category filters + hover/focus tooltips, `IntersectionObserver` infinite scroll pagination, and responsive mobile card headers (`0.6rem` gap).
   - Fixed `_media.scss` dangling comma selector merge affecting the About Me `.img-container` alignment.
   - Interactive `timeline` component, 24×24 icon registry, breadcrumbs, and mobile navigation.
+  - Persistent dark-by-default theme for standard pages, with saved light preference, mobile header toggle, purple footer-credit hover, and dark-mode clip/quote/code/timeline/icon palette treatments.
 - **Potential Next Steps:**
   - Optionally split `src/_sass/_clips.scss` into modular sub-partials (`_yt-iframe.scss` and `_clip-collection.scss`) to mirror the Liquid/JS component split.
   - Continue populating show clip collections (e.g., `almost-friday.markdown`) via the Google Sheets YAML exporter.

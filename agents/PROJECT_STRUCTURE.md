@@ -57,7 +57,7 @@
       │   ├── nav-menu.html                     # Mobile hamburger navigation with open/close and Escape handlers
       │   ├── resolve-image.html                # Three-tier image key/path resolution for layouts and pages
       │   ├── site-footer.html                  # Footer credits, social links, and GitHub Pages/Jekyll attribution
-      │   ├── site-header.html                  # Desktop inline nav + mobile hamburger menu (<= 768px)
+      │   ├── site-header.html                  # Desktop inline nav + mobile hamburger and theme toggle (<= 768px)
       │   ├── social-button.html                # Reusable CTA button (url, platform, text, target, classes)
       │   ├── social-group.html                 # Filters socials.yml by prefix or footer flag into social links
       │   ├── social-link.html                  # Resolves one socials.yml entry and renders its icon link
@@ -67,7 +67,7 @@
       │   └── yt-iframe.html                    # Thin entrypoint orchestrator for YouTube clip embeds
       ├── _interests/                           # Collection content (e.g., music/genres/pop-punk.markdown, comedy/podcasts/almost-friday.markdown)
       ├── _layouts/                             # Shared document layouts for subpages and the homepage
-      │   ├── default.html                      # Base subpage layout
+      │   ├── default.html                      # Dark-default subpage layout; restores saved theme before stylesheet rendering
       │   └── homepage.html                     # Full-viewport hero layout
       ├── _posts/                               # Jekyll blog posts; rendered in a list on blog.markdown
       ├── _projects/                            # Project collection content rendered by collection-grid
@@ -80,11 +80,12 @@
       │   ├── _breadcrumbs.scss                 # Main-content spacing and .breadcrumbs typography
       │   ├── _buttons.scss                     # .custom-btn, .button-grid, and .grid-btn variants
       │   ├── _clips.scss                       # 7-color :root palette, .yt-clip-wrapper facade/overlays, and .clip-collection styles
-      │   ├── _footer.scss                      # Sticky flex footer layout and slim footer/credit styles
+      │   ├── _dark-theme.scss                  # Dark-theme surfaces, typography, component accents, and per-category palette variants
+      │   ├── _footer.scss                      # Sticky flex footer layout, slim credits, and purple attribution-link hover
       │   ├── _homepage.scss                    # Hero layout (object-position: center 67%, 1.8s rAF fade-in, 0.8s text cascade)
       │   ├── _lightbox.scss                    # Zoomable image hints and fullscreen .lightbox-overlay styles
       │   ├── _media.scss                       # Responsive media (.img-container 1:1 cover for multi-image rows, uncropped single)
-      │   ├── _nav.scss                         # Header navigation & mobile hamburger menu
+      │   ├── _nav.scss                         # Header navigation, mobile hamburger, and right-aligned mobile theme toggle
       │   ├── _page-headers.scss                # Page title and subtitle spacing/color under .main-content
       │   ├── _social.scss                      # Responsive .social-links layout and icon hover styles
       │   ├── _tech.scss                        # .tech-group, .tech-links (column icon + label stack), .tech-label
@@ -93,12 +94,13 @@
       ├── _swe/                                 # Software-engineering project collection entries
       ├── assets/                               # Compiled styles, documents, images, and browser scripts
       │   ├── css/                              # Sass entrypoint directory for Jekyll stylesheet output
-      │   │   └── style.scss                    # Imports Cayman/theme variables and modular component partials
+      │   │   └── style.scss                    # Imports Cayman/theme variables and modular partials, including dark theme last
       │   ├── docs/                             # Downloadable documents referenced by docs.yml/social buttons
       │   │   └── jake_flatto_resume.pdf        # Jake Flatto's resume document
       │   ├── images/                           # Page, collection, interest, and project image assets
       │   └── js/                               # Client-side clip filtering and YouTube facade behavior
       │       ├── clip-collection.js            # Live title/description search, category pill filtering, and IntersectionObserver infinite scroll
+      │       ├── theme-toggle.js               # Accessible theme toggle; dark default with persisted light/dark preference
       │       └── yt-iframe.js                  # Click-to-play thumbnail facade, single-player lifecycle, end-time pause/reset, and onError fallback
       ├── 404.html                              # Custom centered not-found page
       ├── _config.yml                           # Site configuration (Cayman remote theme, collections)

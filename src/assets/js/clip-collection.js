@@ -263,6 +263,7 @@
 
         try {
           const shareUrl = new URL(window.location.href);
+          shareUrl.pathname = shareUrl.pathname.replace(/\/+$/, '') || '/';
           shareUrl.searchParams.set('clip', card.dataset.clipKey);
           await copyTextToClipboard(shareUrl.href);
           showFeedback('Link copied to clipboard.', 'success');

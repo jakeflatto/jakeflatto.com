@@ -27,7 +27,7 @@
       │   └── yt_clips.yml                      # Default YouTube clip registry (and custom per-show clip files)
       ├── _includes/                            # Reusable Jekyll/Liquid layout and content components
       │   ├── clip_collection/                  # Card, controls, and timestamp helpers for searchable clip galleries
-      │   │   ├── card.html                     # Individual clip card (title, category badge, description, embed, HH:MM:SS/MM:SS timestamps)
+      │   │   ├── card.html                     # Individual clip card with a copy-link button keyed by its YAML entry
       │   │   ├── controls.html                 # Search bar, 7-color category filter pills with tooltips, result count & "Clear filters" link
       │   │   └── format-timestamp.html         # Formats seconds into HH:MM:SS (truncated to MM:SS when hours == 0)
       │   ├── timeline/                         # Axis, lane, node, sorting, and tooltip helpers for interactive timelines
@@ -99,7 +99,7 @@
       │   │   └── jake_flatto_resume.pdf        # Jake Flatto's resume document
       │   ├── images/                           # Page, collection, interest, and project image assets
       │   └── js/                               # Client-side clip filtering and YouTube facade behavior
-      │       ├── clip-collection.js            # Live title/description search, category pill filtering, and IntersectionObserver infinite scroll
+      │       ├── clip-collection.js            # Search/filter/pagination, copy-to-clipboard feedback, and exact-key ?clip= deep links
       │       ├── theme-toggle.js               # Accessible theme toggle; dark default with persisted light/dark preference
       │       └── yt-iframe.js                  # Click-to-play thumbnail facade, single-player lifecycle, end-time pause/reset, and onError fallback
       ├── 404.html                              # Custom centered not-found page

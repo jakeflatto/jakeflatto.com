@@ -107,6 +107,25 @@ html[data-theme="dark"] .age-gate-box p {
   color: var(--text-color);
 }
 
+html[data-theme="dark"] .main-content .clip-share-link {
+  color: var(--heading-color);
+  border-color: rgba(101, 214, 209, 0.35);
+
+  &:hover {
+    color: var(--description-color);
+    background-color: rgba(223, 114, 248, 0.1);
+    border-color: var(--description-color);
+  }
+}
+
+html[data-theme="dark"] .main-content .clip-share-feedback {
+  color: var(--heading-color);
+
+  &[data-status="error"] {
+    color: #ff8eae;
+  }
+}
+
 html[data-theme="dark"] .tooltip-date,
 html[data-theme="dark"] .tooltip-subtitle,
 html[data-theme="dark"] .clip-filter-label,

@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve repo root relative to this script (bin/update-structure -> repo root)
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DOC_FILE="${1:-$REPO_ROOT/PROJECT_STRUCTURE.md}"
+
+if [[ ! -f "$DOC_FILE" ]]; then
+  echo "Error: Structure file not found at $DOC_FILE" >&2
+  exit 1
+fi
+
+python3 - "$REPO_ROOT" "$DOC_FILE" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+repo_root = Path(sys.argv[1]).resolve()
+doc_path = Path(sys.argv[2]).resolve()
+
+# Only include these top-level directories
+INCLUDE_ROOT_DIRS = ["bin", "src"]
+
+# Directories and files to skip inside bin/ and src/
+IGNORE_NAMES = {
+    "_site",
+    ".sass-cache",
+    ".jekyll-cache",
+    ".jekyll-metadata",
+    "node_modules",
+    ".DS_Store",
+}
+
+# Leaf directories whose individual content files shouldn't be expanded
+COLLAPSE_DIRS = {
+    "_interests",
+    "_swe",
+    "images",
+}
+
+content = doc_path.read_text(encoding="utf-8")
+
+# Locate the ```text ... ``` block
+block_pattern = re.compile(r"(^[ \t]*```text[ \t]*\r?\n)(.*?)(\r?\n[ \t]*```)", re.DOTALL | re.MULTILINE)
+match = block_pattern.search(content)
+if not match:
+    print("Error: Could not find a ```text code block in PROJECT_STRUCTURE.md", file=sys.stderr)
+    sys.exit(1)
+
+tree_text = match.group(2)
+
+# Parse existing tree lines to map relative paths -> existing inline comments
+existing_comments = {}
+stack = []  # list of (depth, name)
+
+line_re = re.compile(r"^((?:│   |    )*)(├── |└── )([^\s#]+/?)(?:\s+(#.*))?$")
+
+for raw_line in tree_text.splitlines():
+    stripped = raw_line.strip()
+    if not stripped:
+        continue
+    if stripped == "/":
+        stack = [(-1, "/")]
+        continue
+
+    # Remove the 2-space markdown list indentation before measuring tree depth
+    tree_line = raw_line[2:] if raw_line.startswith("  ") else raw_line
+    m = line_re.match(tree_line)
+    if not m:
+        continue
+
+    prefix, connector, name, comment = m.groups()
+
+    # Each tree indentation level is 4 characters ("│   " or "    ")
+    depth = len(prefix) // 4
+
+    while stack and stack[-1][0] >= depth:
+        stack.pop()
+
+    clean_name = name.rstrip("/")
+    stack.append((depth, clean_name))
+
+    rel_parts = [item[1] for item in stack if item[1] != "/"]
+    rel_path = "/".join(rel_parts)
+    if comment:
+        existing_comments[rel_path] = comment.strip()
+
+def should_ignore(entry: Path) -> bool:
+    name = entry.name
+    if name in IGNORE_NAMES:
+        return True
+    if name.startswith(".") and name not in {".htaccess"}:
+        return True
+    return False
+
+def sort_key(entry: Path):
+    # Directories first, then alphabetical (case-insensitive)
+    return (0 if entry.is_dir() else 1, entry.name.lower())
+
+lines = ["  /"]
+COMMENT_COL = 48  # Preserves the 2-space markdown list indentation + column 47 '#' alignment
+
+def format_line(prefix: str, connector: str, display_name: str, rel_path: str) -> str:
+    left = f"  {prefix}{connector}{display_name}"
+    comment = existing_comments.get(rel_path)
+    # Omit comment on top-level bin/ and src/ headers unless one was already added
+    if comment is None and "/" not in rel_path and display_name.endswith("/"):
+        return left
+    comment = comment or "# TODO: Add description"
+    padding = max(2, COMMENT_COL - len(left))
+    return f"{left}{' ' * padding}{comment}"
+
+def walk(current_dir: Path, prefix: str, rel_prefix: str):
+    entries = [e for e in current_dir.iterdir() if not should_ignore(e)]
+    entries.sort(key=sort_key)
+
+    for idx, entry in enumerate(entries):
+        is_last = idx == len(entries) - 1
+        connector = "└── " if is_last else "├── "
+        child_prefix = prefix + ("    " if is_last else "│   ")
+        rel_path = f"{rel_prefix}/{entry.name}" if rel_prefix else entry.name
+
+        if entry.is_dir():
+            display_name = f"{entry.name}/"
+            lines.append(format_line(prefix, connector, display_name, rel_path))
+            if entry.name not in COLLAPSE_DIRS:
+                walk(entry, child_prefix, rel_path)
+        else:
+            lines.append(format_line(prefix, connector, entry.name, rel_path))
+
+root_dirs = [repo_root / d for d in INCLUDE_ROOT_DIRS if (repo_root / d).is_dir()]
+for idx, root_dir in enumerate(root_dirs):
+    is_last = idx == len(root_dirs) - 1
+    connector = "└── " if is_last else "├── "
+    child_prefix = "    " if is_last else "│   "
+    rel_path = root_dir.name
+    lines.append(format_line("", connector, f"{root_dir.name}/", rel_path))
+    walk(root_dir, child_prefix, rel_path)
+
+new_tree = "\n".join(lines)
+updated_content = content[:match.start(2)] + new_tree + content[match.end(2):]
+doc_path.write_text(updated_content, encoding="utf-8")
+
+print(f"Updated {doc_path} ({len(lines) - 1} entries).")
+PY

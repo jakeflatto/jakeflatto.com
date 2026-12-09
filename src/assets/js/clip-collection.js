@@ -73,15 +73,16 @@
     const sentinelEl = container.querySelector('.clip-scroll-sentinel');
 
     let activeCategory = 'all';
-    const requestedClipKey = new URLSearchParams(window.location.search).get('clip');
-    const sharedCard = requestedClipKey
-      ? cards.find((card) => card.dataset.clipKey === requestedClipKey)
+    const clipParam = new URLSearchParams(window.location.search).get('clip');
+    const requestedClipTerm = clipParam ? clipParam.trim() : '';
+    const sharedCard = requestedClipTerm
+      ? cards.find((card) => card.dataset.clipKey === requestedClipTerm)
       : null;
-    let activeSharedClipKey = sharedCard ? requestedClipKey : null;
+    let activeSharedClipKey = sharedCard ? requestedClipTerm : null;
     let renderedCount = Math.min(pageSize, cards.length);
 
-    if (sharedCard && searchInput) {
-      searchInput.value = sharedCard.dataset.title || '';
+    if (requestedClipTerm && searchInput) {
+      searchInput.value = sharedCard ? sharedCard.dataset.title || '' : requestedClipTerm;
     }
 
     function isFiltered() {
@@ -274,14 +275,16 @@
       });
     });
 
-    if (sharedCard) {
+    if (requestedClipTerm) {
       applyFilters();
-      requestAnimationFrame(() => {
-        sharedCard.scrollIntoView({
-          behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
-          block: 'center'
+      if (sharedCard) {
+        requestAnimationFrame(() => {
+          sharedCard.scrollIntoView({
+            behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+            block: 'center'
+          });
         });
-      });
+      }
     }
   }
 

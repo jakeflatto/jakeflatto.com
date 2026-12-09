@@ -1,0 +1,179 @@
+:root {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page-background: #111827;
+  --content-background: #1f2937;
+  --text-color: #e5e7eb;
+  --muted-text-color: #b7c1ce;
+  --heading-color: #65d6d1;
+  --description-color: #{lighten($header-bg-color-secondary, 40%)};
+  --link-color: #83c8ff;
+  --border-color: #3b4656;
+  --code-background: #273244;
+}
+
+html[data-theme="dark"] body {
+  color: var(--text-color);
+  background-color: var(--page-background);
+}
+
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .main-content p,
+html[data-theme="dark"] .main-content li,
+html[data-theme="dark"] .main-content td,
+html[data-theme="dark"] .main-content th {
+  color: var(--text-color);
+}
+
+html[data-theme="dark"] .main-content a {
+  color: var(--link-color);
+}
+
+html[data-theme="dark"] .main-content h1,
+html[data-theme="dark"] .main-content h2,
+html[data-theme="dark"] .main-content h3,
+html[data-theme="dark"] .main-content h4,
+html[data-theme="dark"] .main-content h5,
+html[data-theme="dark"] .main-content h6,
+html[data-theme="dark"] .page-body-description {
+  color: var(--heading-color);
+}
+
+html[data-theme="dark"] .main-content .page-body-description,
+html[data-theme="dark"] .main-content .clip-card-description {
+  color: var(--description-color);
+}
+
+html[data-theme="dark"] .main-content table,
+html[data-theme="dark"] .main-content th,
+html[data-theme="dark"] .main-content td,
+html[data-theme="dark"] .main-content hr,
+html[data-theme="dark"] .main-content blockquote {
+  border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .main-content blockquote {
+  color: var(--muted-text-color);
+}
+
+html[data-theme="dark"] .main-content pre,
+html[data-theme="dark"] .main-content code,
+html[data-theme="dark"] .main-content .highlighter-rouge {
+  color: var(--text-color);
+  background-color: var(--code-background);
+}
+
+html[data-theme="dark"] .main-content .quote-block,
+html[data-theme="dark"] .main-content code.highlighter-rouge {
+  background-color: rgba($header-bg-color, 0.25);
+  border-color: var(--description-color);
+}
+
+html[data-theme="dark"] .main-content .quote-block .text-purple {
+  color: var(--description-color);
+}
+
+html[data-theme="dark"] .main-content code.highlighter-rouge {
+  color: var(--heading-color);
+}
+
+html[data-theme="dark"] .breadcrumbs,
+html[data-theme="dark"] .breadcrumbs span,
+html[data-theme="dark"] .tech-links a,
+html[data-theme="dark"] .social-links a {
+  color: var(--muted-text-color);
+}
+
+html[data-theme="dark"] .clip-card,
+html[data-theme="dark"] .clip-search-input,
+html[data-theme="dark"] .age-gate-box,
+html[data-theme="dark"] .timeline-tooltip {
+  color: var(--text-color);
+  background-color: var(--content-background);
+  border-color: var(--border-color);
+}
+
+html[data-theme="dark"] .timeline-tooltip {
+  border-top-color: var(--color-teal);
+}
+
+html[data-theme="dark"] .clip-empty-state,
+html[data-theme="dark"] .tooltip-title,
+html[data-theme="dark"] .tooltip-description,
+html[data-theme="dark"] .age-gate-box p {
+  color: var(--text-color);
+}
+
+html[data-theme="dark"] .tooltip-date,
+html[data-theme="dark"] .tooltip-subtitle,
+html[data-theme="dark"] .clip-filter-label,
+html[data-theme="dark"] .clip-search-count,
+html[data-theme="dark"] .clip-card-timestamps,
+html[data-theme="dark"] .clip-clear-btn {
+  color: var(--heading-color);
+}
+
+html[data-theme="dark"] .clip-filter-pill:not([data-color-index]) {
+  color: var(--heading-color);
+  background-color: color-mix(in srgb, var(--color-teal) 18%, transparent);
+  border-color: color-mix(in srgb, var(--color-teal) 40%, transparent);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-teal) 26%, transparent);
+    border-color: color-mix(in srgb, var(--color-teal) 55%, transparent);
+  }
+
+  &.is-active {
+    color: #111827;
+    background-color: color-mix(in srgb, var(--color-teal) 45%, white);
+    border-color: color-mix(in srgb, var(--color-teal) 45%, white);
+  }
+}
+
+@for $i from 0 through (length($category-vars) - 1) {
+  $category-color: nth($category-vars, $i + 1);
+  $dark-category-color: unquote("color-mix(in srgb, #{$category-color} 45%, white)");
+
+  html[data-theme="dark"] .clip-filter-pill[data-color-index="#{$i}"] {
+    color: $dark-category-color;
+    background-color: unquote("color-mix(in srgb, #{$category-color} 18%, transparent)");
+    border-color: unquote("color-mix(in srgb, #{$category-color} 40%, transparent)");
+
+    &:hover {
+      background-color: unquote("color-mix(in srgb, #{$category-color} 26%, transparent)");
+      border-color: unquote("color-mix(in srgb, #{$category-color} 55%, transparent)");
+    }
+
+    &.is-active {
+      color: #111827;
+      background-color: $dark-category-color;
+      border-color: $dark-category-color;
+    }
+  }
+
+  html[data-theme="dark"] .clip-card-category[data-color-index="#{$i}"] {
+    color: $dark-category-color;
+    background-color: unquote("color-mix(in srgb, #{$category-color} 18%, transparent)");
+    border-color: unquote("color-mix(in srgb, #{$category-color} 40%, transparent)");
+  }
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .site-footer {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .main-content .social-links a:hover,
+html[data-theme="dark"] .main-content .tech-links a:hover {
+  color: var(--color-teal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme] body,
+  html[data-theme] .main-content {
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+}

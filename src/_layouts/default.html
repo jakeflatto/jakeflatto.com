@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: 'en-US' }}">
+<html lang="{{ site.lang | default: 'en-US' }}" data-theme="dark">
   <head>
     <meta charset="UTF-8">
     {% seo %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#048c8c">
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("site-theme");
+        if (savedTheme === "light") {
+          document.documentElement.dataset.theme = "light";
+        }
+      } catch (error) {
+        // The theme can still be changed for this page when storage is unavailable.
+      }
+    </script>
     <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
     {% include head-custom.html %}
   </head>
@@ -42,5 +52,6 @@
 
     {% include site-footer.html %}
     {% include lightbox.html %}
+    <script src="{{ '/assets/js/theme-toggle.js' | relative_url }}" defer></script>
   </body>
 </html>

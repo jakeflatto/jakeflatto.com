@@ -1,62 +1,16 @@
-# PROJECT_CONTEXT.md
+# CONTEXT.md
 
 ## 1. Project Overview & Purpose
 - **Site:** `jakeflatto.com` (personal portfolio, software engineering resume/projects, travel history, and personal interests site).
-- **Architecture:** Static site generated with **Jekyll** using the **Cayman** remote theme, modular SCSS partials, data-driven Liquid components, and zero-dependency client-side JavaScript.
+- **Architecture:** Static site generated with **Jekyll** using the **Cayman** remote theme, modular SCSS partials, data-driven Liquid components, and zero-dependency client-side JavaScript in `/assets/js/`.
 - **Deployment:** Source lives in `/src` and builds/deploys via **GitHub Actions** to **GitHub Pages**.
 
 ---
 
-## 2. Tech Stack & Directory Structure
-- **Core Stack:** Jekyll, Liquid, Kramdown, HTML5, SCSS/CSS3, Vanilla ES6+ JavaScript, Bash, GitHub Actions.
-- **Directory Layout:**
-  ```text
-  /
-  ├── bin/
-  │   └── newpage                        # Repo-local bash script for scaffolding pages/collections with overwrite protection
-  └── src/
-      ├── _config.yml                    # Site configuration (Cayman remote theme, collections)
-      ├── _data/
-      │   ├── icons.yml                  # Unified 24x24 SVG icon registry (tech stack & social icons)
-      │   ├── social_icons.yml           # Social icon SVG definitions
-      │   ├── socials.yml                # Social/external links
-      │   ├── docs.yml                   # Document asset paths (e.g., resume PDF)
-      │   ├── images.yml                 # Key-to-image-path mapping for 3-tier image lookup
-      │   ├── breadcrumbs.yml            # Global path & slug exclusion rules for breadcrumbs
-      │   ├── work_history.yml           # Software engineering career timeline data
-      │   └── travel_history.yml         # Travel history timeline data
-      ├── _includes/
-      │   ├── site-header.html           # Desktop inline nav + mobile hamburger menu (<= 768px)
-      │   ├── breadcrumbs.html           # Dynamic breadcrumb trail with exclusion filtering
-      │   ├── icon.html                  # Renders 24x24 SVG <path> with optional stroke & x/y offsets
-      │   ├── social-icon.html           # Social icon SVG renderer
-      │   ├── social-button.html         # Reusable CTA button (url, platform, text, target, classes)
-      │   ├── tech-links.html            # Renders icon + stacked label links for project tech stacks
-      │   ├── collection-grid.html       # Renders collection cards with 3-tier image lookup
-      │   ├── age-gate.html              # Standalone age-gate overlay component
-      │   ├── timeline.html              # Thin entrypoint orchestrator for interactive timelines
-      │   └── timeline/
-      │       ├── compute-axis.html      # Calculates min/max years and minimum-tick 3-year axis bounds
-      │       ├── sort-entries.html      # Chronological sorting & start/end percentage precomputation
-      │       ├── assign-lanes.html      # Vertical tie-stacking for points & shuffled lanes for ranges
-      │       ├── axis.html              # Renders horizontal gradient track & 3-year ticks/labels above track
-      │       ├── format-date.html       # Formats single dates & "Start – End" ranges with inherited precision
-      │       ├── node.html              # Renders point/range triggers & delegates tooltip rendering
-      │       └── tooltip.html           # Renders floating hover/focus popover card below track/node
-      ├── _layouts/
-      │   ├── default.html               # Base subpage layout
-      │   └── homepage.html              # Full-viewport hero layout
-      ├── _sass/
-      │   ├── _homepage.scss             # Hero layout (object-position: center 67%, 1.8s rAF fade-in, 0.8s text cascade)
-      │   ├── _nav.scss                  # Header navigation & mobile hamburger menu
-      │   ├── _animations.scss           # Staggered cascadeReveal for .page-animate-in, .button-grid, .img-container
-      │   ├── _media.scss                # Responsive media (.img-container 1:1 cover for multi-image rows, uncropped single)
-      │   ├── _tech.scss                 # .tech-group, .tech-links (column icon + label stack), .tech-label
-      │   └── _timeline.scss           # Generic .timeline styles (3-year ticks above, vertical stacks, range lanes, mobile list)
-      └── _interests/                    # Collection content (e.g., music/genres/pop-punk.markdown)
-  ```
 
-### Key Data Schemas
+## 2. Tech Stack & Key Data Schemas
+- **Core Stack:** Jekyll, Liquid, Kramdown, HTML5, SCSS/CSS3, Vanilla ES6+ JavaScript, Bash, Google Apps Script, GitHub Actions.
+
 - **Timeline Data (`src/_data/*.yml`):**
   ```yaml
   - day: 5            # Optional (1-31); omitted defaults to 1st of month for positioning
@@ -69,6 +23,23 @@
     subtitle: "..."   # Optional
     location: "..."   # Optional (rendered inline with date as "Date · Location")
     description: "..." # Optional
+  ```
+- **YouTube Clips Data (`src/_data/yt_clips.yml` or custom data files):**
+  ```yaml
+  snake_case_key:      # Punctuation/apostrophes stripped before snake_case conversion
+    id: "q6EoRBvdVPQ"  # Required YouTube video ID
+    start: 43          # Optional integer seconds (defaults to 0)
+    end: 65            # Optional integer seconds; triggers custom end-time pause & replay overlay
+    title: "..."       # Optional; used for card heading and accessible iframe title (falls back to Title-Cased key)
+    category: "..."    # Optional; matched against clip_categories.yml for display label, color index, and tooltip
+    description: "..." # Optional; rendered below card title and indexed by live search
+  ```
+- **Clip Categories Metadata (`src/_data/clip_categories.yml`):**
+  ```yaml
+  af-character:
+    show: "Almost Friday" # Optional show namespace filter (matched via include.show)
+    label: "Character"
+    description: "The boys or their guests show off one of their classic original characters."
   ```
 - **Icon Registry (`src/_data/icons.yml`):**
   ```yaml
@@ -84,27 +55,40 @@
 ---
 
 ## 3. Key Architectural Decisions & Reasoning
+- **YouTube Clip Facade & Custom End-Time Controller (`yt-iframe.html` + `assets/js/yt-iframe.js`):**
+  - **Thumbnail Facade (`https://ytimg.com<id>/hqdefault.jpg`):** Browsers cap active WebGL contexts at 8–16 per tab on mobile, causing tabs to crash when scrolling through 75+ live YouTube `<iframe>` players. Rendering static thumbnail buttons until clicked and tearing down any previously active `YT.Player` (`window.teardownYtClip`) caps GPU usage at **1 active player** per page.
+  - **Iframe `load` Handshake & Touch Autoplay:** `yt-iframe.js` preloads `https://youtube.com` on page load, waits for the dynamically injected `<iframe>`'s `load` event before instantiating `YT.Player`, and mutes on touch devices (`navigator.maxTouchPoints > 0`) inside `onReady` so mobile browsers allow single-tap playback.
+  - **End-Time Enforcement & Scrub Detection:** Uses `&start=` without `&end=` in the embed URL so YouTube never enters its native `ENDED` screen (which rewinds to `0:00`). A 200ms playback interval pauses at `endTime` and displays `.yt-replay-overlay` (`pointer-events: none` on backdrop, `pointer-events: auto` on `.yt-replay-badge` `<button>`). Reclaiming focus (`iframe.blur(); window.focus();`) when the overlay appears allows `window.blur` (plus a `> 1.5s` timestamp jump check) to detect clicks anywhere else in the iframe and permanently disable the clip reset until page refresh.
+  - **Embed-Restricted Fallback (`onError`):** Catches YouTube embed-disabled errors (`101`/`150`) and displays `.yt-unavailable-overlay` with a direct `https://youtube.com<id>&t=<start>s` button.
+- **Searchable & Paginated Clip Collections (`clip-collection.html` + `assets/js/clip-collection.js`):**
+  - **Pagination + Full-Collection Filtering:** Renders an initial batch (`page_size`, default `10`) and reveals subsequent batches via `IntersectionObserver` (`300px` bottom margin). Typing in the search box or selecting a category pill bypasses pagination to reveal all matching clips across the dataset with a staggered `cascadeReveal` animation, while tearing down hidden players.
+  - **7-Color CSS Palette & Tooltips:** Defines `--color-teal` (`#048c8c`), `--color-purple` (`#7c0896`), `--color-cobalt` (`#1b59b5`), `--color-crimson` (`#b81d5b`), `--color-amber` (`#b35900`), `--color-emerald` (`#167a44`), and `--color-indigo` (`#4338ca`) in `:root`, cycling `forloop.index0 | modulo: 7` across categories. Category pills and card badges render CSS `::after` tooltips (`width: 240px`) from `clip_categories.yml` on hover and `:focus-visible`.
+  - **Google Sheets Export Workflow:** A custom Google Apps Script menu (`Jekyll Export > Generate yt_clips.yml`) converts `MM:SS` / `HH:MM:SS` / Sheets `Date` durations into integer seconds and generates `snake_case` YAML keys (stripping apostrophes/punctuation first so `"Jeremy's Favorite Flag"` becomes `jeremys_favorite_flag`).
 - **Timeline Architecture (`timeline.html` + `timeline/`):**
-  - **Axis Bounds (`compute-axis.html`):** Defaults to fitting the dataset's actual min/max years (`end_at_now` can be explicitly passed as `true` to extend to the current year). Snaps span to multiples of 3 years (`minimum 3 years`). Adds `+1` year to `max_year` when the latest date/end-date has sub-year precision (`month > 1` or `day > 1`) or `end_at_now == true`, preventing year-only end dates (e.g., `2027` on a `2021–2027` timeline) from overshooting to `2030`.
-  - **Chronological Sorting (`sort-entries.html`):** Uses flat sortable strings (`YYYY-MM-DD-III|orig_idx`) and Liquid `| sort` (avoiding array-index sort exceptions in Jekyll Liquid) while preserving YAML declaration order on identical dates.
-  - **Point Tie-Stacking:**
-    - Point milestones sharing the same date (`diff < 0.05%`) remain at their exact `left: {{ start_pct }}%` coordinate and sprout downward vertically (`--stack-step: 28px`) connected by a `2px` vertical stem (`::before`).
-  - **Shuffled Range Lanes (`assign-lanes.html`):**
-    - Range entries (`year_end` present) sprout downward from the main track at `start_pct` and render a horizontal bar to `end_pct` ending in a `9px` dot, spaced at `--range-step: 14px`. Lanes are assigned via a prime-stepped hash (`(range_seq * 5 + 2) mod 7`) with collision checking and empty-slot compaction so adjacent ranges jump up and down organically without overlapping.
-    - Hovering or focusing anywhere along a range (`.timeline-range-trigger` spanning `100%` of `span_pct`) highlights the bar and opens its tooltip.
-  - **Jekyll `{% include %}` Constraints:** All `{% include %}` tags are kept on single lines and never use inline bracket indexing (`arr[i]`); array lookups are assigned to intermediate variables first.
-- **24×24 Single-Path Icon System (`icon.html` + `icons.yml`):**
-  - All icons normalize to `viewBox="0 0 24 24"` using `fill="currentColor"` (no `fill-rule="evenodd"` on `<path>` so multi-ring shapes like React render solid).
-  - Source SVGs are pulled from **SVG Repo** (`svgrepo.com`) or official brand vectors and mathematically scaled/translated to `24×24`. Optional `stroke`, `offset_x`, and `offset_y` properties in `icons.yml` handle optical centering and weight matching without per-icon template overrides.
-- **3-Tier Image Resolution:** Front matter image keys resolve sequentially via `src/_data/images.yml`, `/assets/images/<filename>`, or full URLs/paths.
+  - **Axis Bounds (`compute-axis.html`):** Fits dataset min/max years (`end_at_now` optional), snaps span to multiples of 3 years (min 3), and adds `+1` year to `max_year` when sub-year precision is present.
+  - **Chronological Sorting & Lanes (`sort-entries.html`, `assign-lanes.html`):** Flat sortable strings (`YYYY-MM-DD-III|orig_idx`) preserve YAML order on ties; points stack vertically (`--stack-step: 28px`) and ranges use prime-stepped lane hashing (`(range_seq * 5 + 2) mod 7`) with empty-slot compaction. Kept in Liquid so initial track height computes at build time without layout shift.
+- **24×24 Single-Path Icon System & 3-Tier Image Resolution:** All icons normalize to `viewBox="0 0 24 24"` using `fill="currentColor"` without `fill-rule="evenodd"`. Front matter images resolve sequentially via `src/_data/images.yml`, `/assets/images/<filename>`, or full URLs/paths.
 
 ---
 
 ## 4. Strict Constraints & Preferences
-- **Palette & Styling:** Primary teal `#048c8c` (`$header-bg-color`), secondary purple `#7c0896` (`$header-bg-color-secondary`). Maintain `prefers-reduced-motion` support on all animations.
-- **Generic Naming:** Do not use domain-specific class names (e.g., `.work-timeline`, `.tooltip-role`) on reusable components; use `.timeline`, `.tooltip-title`, `.tooltip-subtitle`, and `.tooltip-description`.
+- **Palette & Styling:** Primary teal `#048c8c` (`$header-bg-color`), secondary purple `#7c0896` (`$header-bg-color-secondary`), plus the 5 jewel-toned accents in `:root`. Maintain `prefers-reduced-motion` support on all animations.
+- **Sass Compatibility (`libsass`):** Jekyll's built-in Sass compiler does not parse CSS Color Level 5 `color-mix(in srgb, ...)` natively; always wrap `color-mix(...)` calls in `unquote("...")` and avoid `width: max-content` inside pseudo-elements. Prefix heading overrides inside `.main-content` (e.g., `.main-content .clip-card-title`) to beat Cayman theme heading margins.
+- **Generic Naming:** Do not use domain-specific class names on reusable components (use `.timeline`, `.clip-collection`, `.yt-clip-wrapper`, etc.).
 - **SCSS & Output Preferences:**
-  - When updating SCSS or HTML files, provide the **full updated SCSS file** rather than partial diffs.
+  - When updating SCSS or HTML files, provide the **full updated file** (or split HTML and `<script>` cleanly if a single response would exceed output length limits).
   - When asked for an SVG icon path, return only the `path: "..."` YAML line (plus optional `stroke`/`offset_x`/`offset_y` if needed) without boilerplate prose.
-  - Prefer sourcing brand SVGs from **SVG Repo** (`svgrepo.com`) and scaling exact coordinates mathematically rather than hand-approximating shapes.
-- **Liquid Syntax:** Never split `{% include ... %}` parameters across multiple lines and never pass bracket-indexed expressions (`list[idx]`) directly as include arguments.
+  - Prefer sourcing brand SVGs from **SVG Repo** (`svgrepo.com`) and scaling exact coordinates mathematically.
+- **Liquid Syntax:** Never split `{% include ... %}` parameters across multiple lines in single-line contexts, never pass bracket-indexed expressions (`entry[0]`, `arr[i]`) directly as include arguments (assign to intermediate variables first), and avoid variable name collisions between parent includes and child includes (e.g., `lookup_clip` vs. `clip`).
+
+---
+
+## 5. Current State & Next Steps
+- **Working:**
+  - Modular `yt-iframe` component (`yt-iframe.html`, `yt_iframe/format-urls.html`, `yt_iframe/overlays.html`, `assets/js/yt-iframe.js`) with thumbnail facade, single-tap mobile playback, custom end-time stop/replay overlay, scrub/blur dismissal, and embed-restricted fallback.
+  - Modular `clip-collection` component (`clip-collection.html`, `clip_collection/controls.html`, `clip_collection/card.html`, `clip_collection/format-timestamp.html`, `assets/js/clip-collection.js`) with live search, 7-color category filters + hover/focus tooltips, `IntersectionObserver` infinite scroll pagination, and responsive mobile card headers (`0.6rem` gap).
+  - Fixed `_media.scss` dangling comma selector merge affecting the About Me `.img-container` alignment.
+  - Interactive `timeline` component, 24×24 icon registry, breadcrumbs, and mobile navigation.
+- **Potential Next Steps:**
+  - Optionally split `src/_sass/_clips.scss` into modular sub-partials (`_yt-iframe.scss` and `_clip-collection.scss`) to mirror the Liquid/JS component split.
+  - Continue populating show clip collections (e.g., `almost-friday.markdown`) via the Google Sheets YAML exporter.

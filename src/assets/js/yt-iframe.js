@@ -30,12 +30,56 @@
     }
   }
 
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function requestFullscreen(element) {
+    const request = element.requestFullscreen || element.webkitRequestFullscreen;
+    if (typeof request !== 'function') {
+      return Promise.reject(new Error('Fullscreen is not supported for this element.'));
+    }
+
+    try {
+      return Promise.resolve(request.call(element));
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
+  function exitFullscreen() {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+    if (typeof exit !== 'function') {
+      return Promise.reject(new Error('Fullscreen exit is not supported in this browser.'));
+    }
+
+    try {
+      return Promise.resolve(exit.call(document));
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
   window.teardownYtClip = function (wrapper) {
     if (!wrapper) return;
+    const fullscreenElement = getFullscreenElement();
+    if (fullscreenElement && (fullscreenElement === wrapper || wrapper.contains(fullscreenElement))) {
+      exitFullscreen().catch((error) => {
+        console.error('Unable to exit player fullscreen while tearing down the clip.', error);
+      });
+    }
+    wrapper.classList.remove('is-fullscreen');
+
     if (wrapper.ytCheckInterval) {
       clearInterval(wrapper.ytCheckInterval);
       wrapper.ytCheckInterval = null;
     }
+    if (wrapper.ytFullscreenControlTimeout) {
+      clearTimeout(wrapper.ytFullscreenControlTimeout);
+      wrapper.ytFullscreenControlTimeout = null;
+    }
+    wrapper.classList.remove('is-controls-visible');
+    wrapper.classList.remove('is-video-paused');
 
     const existingIframe = wrapper.querySelector('iframe.yt-clip-frame');
     if (existingIframe) {
@@ -49,6 +93,15 @@
 
     const overlay = wrapper.querySelector('.yt-replay-overlay');
     if (overlay) overlay.hidden = true;
+
+    const fullscreenButton = wrapper.querySelector('.yt-fullscreen-btn');
+    if (fullscreenButton) fullscreenButton.hidden = true;
+
+    const fullscreenStatus = wrapper.querySelector('.yt-fullscreen-status');
+    if (fullscreenStatus) {
+      fullscreenStatus.textContent = '';
+      fullscreenStatus.hidden = true;
+    }
 
     const facade = wrapper.querySelector('.yt-facade-btn');
     if (facade) facade.hidden = false;
@@ -67,7 +120,13 @@
     const facade = wrapper.querySelector('.yt-facade-btn');
     const overlay = wrapper.querySelector('.yt-replay-overlay');
     const replayBtn = wrapper.querySelector('.yt-replay-badge');
+    const fullscreenButton = wrapper.querySelector('.yt-fullscreen-btn');
+    const fullscreenStatus = wrapper.querySelector('.yt-fullscreen-status');
     const unavailableOverlay = wrapper.querySelector('.yt-unavailable-overlay');
+    const useWrapperFullscreen =
+      !isTouchDevice &&
+      window.isSecureContext &&
+      typeof (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen) === 'function';
 
     const startTime = parseFloat(wrapper.dataset.start) || 0;
     const rawEnd = wrapper.dataset.end;
@@ -77,7 +136,11 @@
     const iframe = document.createElement('iframe');
     iframe.id = wrapper.dataset.playerId;
     iframe.className = 'yt-clip-frame';
-    iframe.src = wrapper.dataset.embedSrc;
+    const embedUrl = new URL(wrapper.dataset.embedSrc, document.baseURI);
+    if (useWrapperFullscreen) {
+      embedUrl.searchParams.set('fs', '0');
+    }
+    iframe.src = embedUrl.toString();
     iframe.title = wrapper.dataset.iframeTitle || 'YouTube video player';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -99,6 +162,102 @@
       }
     }
 
+    function updateFullscreenButton() {
+      if (!fullscreenButton) return;
+      const isFullscreen = getFullscreenElement() === wrapper;
+      wrapper.classList.toggle('is-fullscreen', isFullscreen);
+      const label = isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
+      fullscreenButton.setAttribute('aria-label', label);
+      fullscreenButton.title = label;
+
+      if (fullscreenStatus) {
+        fullscreenStatus.textContent = '';
+        fullscreenStatus.hidden = true;
+      }
+    }
+
+    function scheduleFullscreenButtonHide() {
+      if (wrapper.classList.contains('is-video-paused')) return;
+
+      clearTimeout(wrapper.ytFullscreenControlTimeout);
+      wrapper.ytFullscreenControlTimeout = setTimeout(() => {
+        wrapper.classList.remove('is-controls-visible');
+        wrapper.ytFullscreenControlTimeout = null;
+      }, 4000);
+    }
+
+    function showFullscreenButton() {
+      wrapper.classList.add('is-controls-visible');
+      if (wrapper.classList.contains('is-video-paused')) {
+        clearTimeout(wrapper.ytFullscreenControlTimeout);
+        wrapper.ytFullscreenControlTimeout = null;
+        return;
+      }
+
+      scheduleFullscreenButtonHide();
+    }
+
+    function setFullscreenButtonPaused(paused) {
+      if (!useWrapperFullscreen || !fullscreenButton) return;
+
+      wrapper.classList.toggle('is-video-paused', paused);
+      if (paused) {
+        showFullscreenButton();
+      } else {
+        scheduleFullscreenButtonHide();
+      }
+    }
+
+    function showReplayOverlayAfterFullscreenExit() {
+      const fullscreenElement = getFullscreenElement();
+      if (!fullscreenElement || fullscreenElement === wrapper || !wrapper.contains(fullscreenElement)) {
+        setOverlayVisible(true);
+        return;
+      }
+
+      exitFullscreen().then(
+        () => {
+          updateFullscreenButton();
+          setOverlayVisible(true);
+        },
+        (error) => {
+          console.error('Unable to exit player fullscreen to show the replay overlay.', error);
+          setOverlayVisible(true);
+        }
+      );
+    }
+
+    if (fullscreenButton) {
+      fullscreenButton.hidden = !useWrapperFullscreen;
+    }
+
+    if (fullscreenStatus) {
+      fullscreenStatus.textContent = '';
+      fullscreenStatus.hidden = true;
+    }
+
+    if (useWrapperFullscreen && fullscreenButton && !wrapper.dataset.fullscreenBound) {
+      wrapper.dataset.fullscreenBound = 'true';
+
+      fullscreenButton.addEventListener('click', () => {
+        const toggle = getFullscreenElement() === wrapper ? exitFullscreen() : requestFullscreen(wrapper);
+        toggle.then(updateFullscreenButton, (error) => {
+          console.error('Unable to toggle player fullscreen.', error);
+          if (fullscreenStatus) {
+            fullscreenStatus.textContent = 'Fullscreen is unavailable in this browser.';
+            fullscreenStatus.hidden = false;
+          }
+        });
+      });
+      wrapper.addEventListener('pointerenter', showFullscreenButton);
+      wrapper.addEventListener('pointermove', showFullscreenButton);
+      iframe.addEventListener('pointerenter', showFullscreenButton);
+      wrapper.addEventListener('pointerleave', scheduleFullscreenButtonHide);
+      wrapper.addEventListener('fullscreenchange', updateFullscreenButton);
+      wrapper.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+      updateFullscreenButton();
+    }
+
     function initPlayer() {
       if (!document.body.contains(iframe)) return;
 
@@ -112,10 +271,17 @@
           },
           onError() {
             clearInterval(wrapper.ytCheckInterval);
+            if (fullscreenButton) fullscreenButton.hidden = true;
             setOverlayVisible(false);
             if (unavailableOverlay) unavailableOverlay.hidden = false;
           },
           onStateChange(event) {
+            if (event.data === YT.PlayerState.PAUSED) {
+              setFullscreenButtonPaused(true);
+            } else if (event.data === YT.PlayerState.PLAYING) {
+              setFullscreenButtonPaused(false);
+            }
+
             if (!hasEndTime) return;
 
             if (manualScrubbed) {
@@ -172,7 +338,7 @@
                   clipEnded = true;
                   lastTime = endTime;
                   event.target.pauseVideo();
-                  setOverlayVisible(true);
+                  showReplayOverlayAfterFullscreenExit();
                 }
               }, 200);
             } else {

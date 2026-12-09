@@ -8,7 +8,7 @@
     document.documentElement.dataset.theme = theme;
     const isDark = theme === "dark";
     toggle.setAttribute("aria-pressed", String(isDark));
-    toggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} theme`);
+    toggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
 
     if (persist) {
       try {

@@ -104,6 +104,7 @@
 }
 
 .theme-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -115,6 +116,34 @@
   border: 1.5px solid rgba(255, 255, 255, 0.5);
   border-radius: 0.35rem;
   cursor: pointer;
+
+  &::after {
+    content: attr(aria-label);
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 1000;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.35rem;
+    background: #1a1d24;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.12);

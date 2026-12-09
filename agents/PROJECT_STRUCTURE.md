@@ -107,4 +107,5 @@
       ├── index.markdown                        # Homepage hero content and tagline
       ├── interests.markdown                    # Interests collection-grid entry point
       ├── projects.markdown                     # Projects collection-grid entry point
-      └── software_engineering.markdown         # Resume/social buttons, career timeline, and SWE projects grid  ```
+      └── software_engineering.markdown         # Resume/social buttons, career timeline, and SWE projects grid
+  ```

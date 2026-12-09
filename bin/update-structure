@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Resolve repo root relative to this script (bin/update-structure -> repo root)
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DOC_FILE="${1:-$REPO_ROOT/PROJECT_STRUCTURE.md}"
+DOC_FILE="${1:-$REPO_ROOT/agents/PROJECT_STRUCTURE.md}"
 
 if [[ ! -f "$DOC_FILE" ]]; then
   echo "Error: Structure file not found at $DOC_FILE" >&2
@@ -41,7 +41,7 @@ COLLAPSE_DIRS = {
 content = doc_path.read_text(encoding="utf-8")
 
 # Locate the ```text ... ``` block
-block_pattern = re.compile(r"(^[ \t]*```text[ \t]*\r?\n)(.*?)(\r?\n[ \t]*```)", re.DOTALL | re.MULTILINE)
+block_pattern = re.compile(r"(^[ \t]*```[a-zA-Z0-9_-]*[ \t]*\r?\n)(.*?)((?:\r?\n[ \t]*|[ \t]+)```[ \t]*$)", re.DOTALL | re.MULTILINE)
 match = block_pattern.search(content)
 if not match:
     print("Error: Could not find a ```text code block in PROJECT_STRUCTURE.md", file=sys.stderr)

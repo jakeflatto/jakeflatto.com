@@ -1,4 +1,4 @@
-We are closing this thread to start a fresh session for performance reasons. Generate a dense, structured Markdown handoff document (`CONTEXT.md`) that gives a new AI instance complete context on our project without needing this chat history. 
+We are closing this thread to start a fresh session for performance reasons. Generate a dense, structured Markdown handoff document (`agents/CONTEXT.md`) that gives a new AI instance complete context on our project without needing this chat history. 
 
 Include these exact sections:
 1. **Project Overview & Purpose:** Core goals, target architecture, and deployment setup.
@@ -11,6 +11,6 @@ Be thorough with technical specifics, exact filenames, and schema fields, and om
 
 ---
 
-Then, generate a second structured Markdown handoff document (`PROJECT_STRUCTURE.md`) with one section.
+Then, generate a second structured Markdown handoff document (`agents/PROJECT_STRUCTURE.md`) with one section.
 
 1. **Directory Structure:** Full directory structure with exact file paths and naming conventions.

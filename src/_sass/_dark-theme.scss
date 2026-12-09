@@ -127,12 +127,15 @@ html[data-theme="dark"] .main-content .clip-share-feedback {
 }
 
 html[data-theme="dark"] .tooltip-date,
-html[data-theme="dark"] .tooltip-subtitle,
 html[data-theme="dark"] .clip-filter-label,
 html[data-theme="dark"] .clip-search-count,
 html[data-theme="dark"] .clip-card-timestamps,
 html[data-theme="dark"] .clip-clear-btn {
   color: var(--heading-color);
+}
+
+html[data-theme="dark"] .tooltip-subtitle {
+  color: var(--description-color);
 }
 
 html[data-theme="dark"] .clip-filter-pill:not([data-color-index]) {

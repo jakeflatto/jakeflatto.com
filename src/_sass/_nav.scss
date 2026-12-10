@@ -69,7 +69,7 @@
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     display: none;
   }
 }
@@ -78,7 +78,7 @@
 .site-nav {
   display: none;
 
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     display: flex;
     align-items: center;
     position: relative;
@@ -216,7 +216,7 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .site-header-inner {
     justify-content: flex-start;
     column-gap: 0.5rem;

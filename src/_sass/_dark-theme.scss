@@ -45,6 +45,15 @@ html[data-theme="dark"] .main-content a.custom-btn {
   }
 }
 
+html[data-theme="dark"] .main-content a.grid-btn {
+  color: var(--heading-color);
+  border-color: var(--heading-color);
+
+  &:hover {
+    color: #fff;
+  }
+}
+
 html[data-theme="dark"] .main-content h1,
 html[data-theme="dark"] .main-content h2,
 html[data-theme="dark"] .main-content h3,

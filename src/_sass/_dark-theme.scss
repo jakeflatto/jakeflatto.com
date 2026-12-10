@@ -224,3 +224,11 @@ html[data-theme="dark"] .main-content .tech-links a:hover {
     transition: color 0.2s ease, background-color 0.2s ease;
   }
 }
+
+html[data-theme="dark"] .theme-image-light {
+  display: none;
+}
+
+html[data-theme="light"] .theme-image-dark {
+  display: none;
+}

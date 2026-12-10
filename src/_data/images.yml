@@ -196,6 +196,12 @@ i-touched-the-bot-demo:
 jakeflatto-dot-com:
   src: jakeflatto_dot_com.jpg
   alt: "The jakeflatto.com banner"
+jakeflatto-dot-com-droste:
+  src: jakeflatto_dot_com_droste.jpg
+  alt: "A demonstration of the Droste effect with jakeflatto.com"
+jakeflatto-dot-com-droste-light:
+  src: jakeflatto_dot_com_droste_light.jpg
+  alt: "A demonstration of the Droste effect with jakeflatto.com"
 
 # Miscellaneous
 its-alive:

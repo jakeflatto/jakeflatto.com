@@ -22,8 +22,8 @@ title: Jake Flatto
 tagline: My Personal Website
 description: Software Engineer. Musician. Certified Goofball.
 email: jakeflatto@gmail.com
-domain: jakeflatto.github.io
-url: https://jakeflatto.github.io
+domain: jakeflatto.com
+url: https://jakeflatto.com
 baseurl: "" # the subpath of your site, e.g. /blog
 github_username: jakeflatto
 repository: jakeflatto/jakeflatto.github.io

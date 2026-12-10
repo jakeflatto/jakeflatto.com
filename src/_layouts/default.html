@@ -25,11 +25,21 @@
       {% include age-gate.html age=gate_age key=gate_key %}
     {% endif %}
 
-    {% include site-header.html %}
+    {% assign has_breadcrumbs = true %}
+    {% if page.url == "/" or page.url == "/index.html" %}
+      {% assign has_breadcrumbs = false %}
+    {% endif %}
 
-    <main id="content" class="main-content page-animate-in" role="main">
-      {% include breadcrumbs.html %}
+    <div class="site-sticky-top">
+      {% include site-header.html %}
+      {% if has_breadcrumbs %}
+        <div class="sticky-breadcrumbs">
+          {% include breadcrumbs.html %}
+        </div>
+      {% endif %}
+    </div>
 
+    <main id="content" class="main-content page-animate-in{% if has_breadcrumbs %} has-sticky-breadcrumbs{% endif %}" role="main">
       {% if page.title %}
         <h1 class="page-body-title">{{ page.title }}</h1>
       {% endif %}

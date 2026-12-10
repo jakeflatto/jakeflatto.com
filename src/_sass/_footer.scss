@@ -1,9 +1,4 @@
-/* Sticky Bottom Footer Layout */
-html,
-body {
-  height: 100%;
-}
-
+/* Keep the footer at the viewport bottom on short pages and at the document end on long pages. */
 body {
   display: flex;
   flex-direction: column;
@@ -22,6 +17,9 @@ body {
 
 /* Slim Site Footer aligned with .main-content */
 .site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
   padding-block: 0.75rem;
   padding-inline: 0;
   color: $header-heading-color;

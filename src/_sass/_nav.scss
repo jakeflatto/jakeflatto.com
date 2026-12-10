@@ -1,4 +1,12 @@
 /* Slim Site Header aligned with .main-content */
+.site-sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+  background-color: $page-bg-color;
+}
+
 .page-header.site-header {
   position: relative;
   padding-block: 0.75rem;

@@ -13,7 +13,7 @@
   /* Elevates the entire timeline stacking context above lower page elements while a card is open */
   &:hover,
   &:focus-within {
-    z-index: 50;
+    z-index: 60;
   }
 }
 

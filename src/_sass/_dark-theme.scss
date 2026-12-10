@@ -213,6 +213,10 @@ html[data-theme="dark"] .site-footer {
   color: #ffffff;
 }
 
+html[data-theme="dark"] .site-sticky-top {
+  background-color: var(--page-background);
+}
+
 html[data-theme="dark"] .main-content .social-links a:hover,
 html[data-theme="dark"] .main-content .tech-links a:hover {
   color: var(--color-teal);

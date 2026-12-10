@@ -1,10 +1,28 @@
-/* Tighten top padding between slim header and breadcrumbs */
+.sticky-breadcrumbs {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.15rem 6rem 0;
+  box-sizing: border-box;
+
+  @media (max-width: 64em) {
+    padding-inline: 4rem;
+  }
+
+  @media (max-width: 42em) {
+    padding: 0.9rem 1rem 0;
+  }
+}
+
 .main-content {
   padding-top: 1.15rem;
 
   @media (max-width: 42em) {
     padding-top: 0.9rem;
   }
+}
+
+.main-content.has-sticky-breadcrumbs {
+  padding-top: 0;
 }
 
 /* Breadcrumb Spacing Above Page Title */

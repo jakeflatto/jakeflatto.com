@@ -5,6 +5,18 @@
   let activeWrapper = null;
   const isTouchDevice = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 
+  if (isTouchDevice) {
+    document.querySelectorAll('.yt-clip-wrapper').forEach((wrapper) => {
+      if (!wrapper.closest('.clip-card')) return;
+
+      wrapper.classList.add('is-touch-device');
+      const facade = wrapper.querySelector('.yt-facade-btn');
+      if (facade) {
+        facade.setAttribute('aria-label', `Load clip: ${wrapper.dataset.iframeTitle || 'video'}`);
+      }
+    });
+  }
+
   function loadYtApi(callback) {
     if (window.YT && window.YT.Player) {
       if (callback) callback();

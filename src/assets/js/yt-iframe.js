@@ -264,16 +264,23 @@
       const player = new YT.Player(iframe.id, {
         events: {
           onReady(event) {
-            if (isTouchDevice) {
-              event.target.mute();
-            }
             event.target.playVideo();
           },
-          onError() {
+          onError(event) {
             clearInterval(wrapper.ytCheckInterval);
             if (fullscreenButton) fullscreenButton.hidden = true;
             setOverlayVisible(false);
-            if (unavailableOverlay) unavailableOverlay.hidden = false;
+            if (unavailableOverlay) {
+              const unavailableText = unavailableOverlay.querySelector('.yt-unavailable-text');
+              if (unavailableText) {
+                unavailableText.textContent =
+                  event.data === 101 || event.data === 150
+                    ? 'Embedding is disabled for this video by the uploader.'
+                    : `YouTube could not load this video (error ${event.data}).`;
+              }
+              unavailableOverlay.hidden = false;
+            }
+            console.error('YouTube player error:', event.data);
           },
           onStateChange(event) {
             if (event.data === YT.PlayerState.PAUSED) {

@@ -78,21 +78,22 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 0.65rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 0.4rem;
   background: rgba(15, 15, 15, 0.9);
   color: #fff;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
+  text-align: center;
   white-space: nowrap;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
   pointer-events: none;
   z-index: 1;
 
   .yt-clip-wrapper.is-touch-device & {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -122,8 +123,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
   background: rgba(15, 15, 15, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
@@ -143,6 +142,14 @@
     outline-offset: 3px;
     background: rgba(30, 30, 30, 0.95);
   }
+}
+
+.yt-facade-load-label,
+.yt-replay-badge {
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
 }
 
 .yt-fullscreen-btn {

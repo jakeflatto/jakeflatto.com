@@ -50,7 +50,17 @@
 {% assign has_end = false %}
 {% if current_clip.end != nil and current_clip.end != "" %}
   {% assign has_end = true %}
-  {% capture end_formatted %}{% include clip_collection/format-timestamp.html seconds=current_clip.end %}{% endcapture %}
+  {% assign end_num = current_clip.end | plus: 0 %}
+  {% capture end_formatted %}{% include clip_collection/format-timestamp.html seconds=end_num %}{% endcapture %}
+  {% assign clip_duration = end_num | minus: s_num %}
+  {% assign duration_hours = clip_duration | divided_by: 3600 %}
+  {% assign duration_minutes = clip_duration | modulo: 3600 | divided_by: 60 %}
+  {% assign duration_seconds = clip_duration | modulo: 60 %}
+  {% capture duration_formatted -%}
+    {%- if duration_hours > 0 -%}{{ duration_hours }}h{%- endif -%}
+    {%- if duration_minutes > 0 or duration_hours > 0 -%}{{ duration_minutes }}m{%- endif -%}
+    {{ duration_seconds }}s
+  {%- endcapture %}
 {% endif %}
 
 <article
@@ -94,7 +104,7 @@
     {% if has_end or s_num > 0 %}
       <div class="clip-card-timestamps">
         {% if has_end %}
-          Clip: {{ start_formatted }} – {{ end_formatted }}
+          Clip: {{ start_formatted }}-{{ end_formatted }} ({{ duration_formatted }})
         {% else %}
           Clip starts at {{ start_formatted }}
         {% endif %}

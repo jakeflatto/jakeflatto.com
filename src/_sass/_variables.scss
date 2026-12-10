@@ -40,5 +40,10 @@ $theme-palette: (
   @each $name, $hex in $theme-palette {
     --color-#{$name}: #{$hex};
   }
+
+  --tooltip-background: #1a1d24;
+  --tooltip-text: #fff;
+  --tooltip-border: #048c8c;
+  --tooltip-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
 }
 

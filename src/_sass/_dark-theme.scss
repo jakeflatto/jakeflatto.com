@@ -13,6 +13,10 @@ html[data-theme="dark"] {
   --link-color: #83c8ff;
   --border-color: #3b4656;
   --code-background: #273244;
+  --tooltip-background: #334155;
+  --tooltip-text: #f9fafb;
+  --tooltip-border: var(--heading-color);
+  --tooltip-shadow: 0 14px 32px rgba(0, 0, 0, 0.62), 0 0 18px rgba(101, 214, 209, 0.14);
 }
 
 html[data-theme="dark"] body {
@@ -106,7 +110,10 @@ html[data-theme="dark"] .timeline-tooltip {
 }
 
 html[data-theme="dark"] .timeline-tooltip {
+  color: var(--tooltip-text);
+  background-color: var(--tooltip-background);
   border-top-color: var(--color-teal);
+  box-shadow: var(--tooltip-shadow);
 }
 
 html[data-theme="dark"] .clip-empty-state,

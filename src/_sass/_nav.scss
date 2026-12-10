@@ -125,12 +125,14 @@
     z-index: 1000;
     padding: 0.4rem 0.6rem;
     border-radius: 0.35rem;
-    background: #1a1d24;
-    color: #fff;
+    background: var(--tooltip-background);
+    color: var(--tooltip-text);
+    border: 2px solid var(--tooltip-border);
     font-size: 0.78rem;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
+    box-shadow: var(--tooltip-shadow);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

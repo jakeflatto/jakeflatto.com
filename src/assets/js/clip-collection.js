@@ -267,7 +267,7 @@
           shareUrl.pathname = shareUrl.pathname.replace(/\/+$/, '') || '/';
           shareUrl.searchParams.set('clip', card.dataset.clipKey);
           await copyTextToClipboard(shareUrl.href);
-          showFeedback('Link copied to clipboard.', 'success');
+          showFeedback('Link copied to clipboard!', 'success');
         } catch (error) {
           console.error('Unable to copy clip share link.', error);
           showFeedback('Could not copy. Try the HTTPS version or check browser clipboard permissions.', 'error');
